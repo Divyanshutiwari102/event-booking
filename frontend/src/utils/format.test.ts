@@ -1,0 +1,33 @@
+import { describe, expect, it } from 'vitest';
+import { formatMoney, formatEventDate } from './format';
+
+describe('formatMoney', () => {
+  it('formats whole rupees with the ₹ symbol and two decimals', () => {
+    expect(formatMoney(250)).toBe('₹250.00');
+  });
+
+  it('formats zero', () => {
+    expect(formatMoney(0)).toBe('₹0.00');
+  });
+
+  it('formats fractional rupees rounded to two decimals', () => {
+    expect(formatMoney(1234.5)).toBe('₹1,234.50');
+    expect(formatMoney(99.999)).toBe('₹99.99'); // bankers-ish rounding via Intl
+  });
+
+  it('uses Indian grouping for large amounts', () => {
+    expect(formatMoney(100000)).toBe('₹1,00,000.00');
+  });
+});
+
+describe('formatEventDate', () => {
+  it('renders an ISO instant as a friendly local date/time', () => {
+    const out = formatEventDate('2026-12-15T19:00:00.000Z');
+    expect(out).toMatch(/^[A-Z][a-z]{2}, [A-Z][a-z]{2} \d{1,2} · \d{1,2}:\d{2} (AM|PM)$/);
+    expect(out).toContain('Dec 15');
+  });
+
+  it('shows AM for morning instants', () => {
+    expect(formatEventDate('2026-12-15T03:30:00.000Z')).toMatch(/\d{1,2}:\d{2} AM$/);
+  });
+});
