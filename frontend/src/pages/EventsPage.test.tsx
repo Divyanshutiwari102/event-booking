@@ -78,6 +78,7 @@ describe('EventsPage', () => {
     expect(screen.getByTestId('event-card-e1')).toHaveTextContent('Music');
     expect(screen.getByTestId('event-card-e1')).toHaveTextContent('₹250.00');
     expect(screen.getByTestId('event-card-e1')).toHaveTextContent('Seats left: 10');
+    expect(client.get).toHaveBeenCalledWith('/events');
   });
 
   it('shows an empty state when there are no events', async () => {
@@ -100,7 +101,7 @@ describe('EventsPage', () => {
       expect(screen.getByTestId('book-result-e1')).toHaveTextContent('Booked 1 seat'),
     );
 
-    expect(client.post).toHaveBeenCalledWith('/api/events/e1/book', { tickets: 1 });
+    expect(client.post).toHaveBeenCalledWith('/events/e1/book', { tickets: 1 });
   });
 
   it('shows the backend error when booking fails', async () => {
