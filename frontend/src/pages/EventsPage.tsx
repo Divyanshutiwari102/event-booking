@@ -13,9 +13,10 @@ export interface Event {
 }
 
 /**
- * Event dashboard: lists upcoming events (already filtered and ordered by
- * the backend GET /api/events) with a per-event "Book" button that posts
- * { tickets: 1 } to POST /api/events/:id/book.
+ * Event dashboard: lists upcoming events with GET /events and books seats
+ * with POST /events/:id/book. The axios client baseURL is
+ * http://localhost:3000/api, so these reach the backend as
+ * GET /api/events and POST /api/events/:id/book respectively.
  */
 export function EventsPage() {
   const [events, setEvents] = useState<Event[]>([]);
@@ -26,7 +27,7 @@ export function EventsPage() {
   useEffect(() => {
     let cancelled = false;
     client
-      .get<Event[]>('/api/events')
+      .get<Event[]>('/events')
       .then(({ data }) => {
         if (!cancelled) {
           setEvents(data);
@@ -49,7 +50,7 @@ export function EventsPage() {
   const book = async (eventId: string) => {
     setBookResult({ ...bookResult, [eventId]: '' });
     try {
-      await client.post<{ id: string }>(`/api/events/${eventId}/book`, {
+      await client.post<{ id: string }>(`/events/${eventId}/book`, {
         tickets: 1,
       });
       setBookResult({ ...bookResult, [eventId]: 'Booked 1 seat' });
