@@ -178,6 +178,14 @@ describe('Bookings (e2e)', () => {
       expect(count).toBe(1);
     });
 
+    it('rejects a non-uuid event id with 400', async () => {
+      const res = await request(app.getHttpServer())
+        .post('/api/events/not-a-uuid/book')
+        .set('Authorization', `Bearer ${token('USER', userId)}`)
+        .send({ tickets: 1 });
+      expect(res.status).toBe(400);
+    });
+
     it('rejects an unknown event with 404', async () => {
       const res = await request(app.getHttpServer())
         .post('/api/events/00000000-0000-0000-0000-000000000000/book')
