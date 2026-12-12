@@ -1,3 +1,38 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/**
+ * EVENTIFY design system tokens (single source of truth, mirrored in
+ * tailwind.config.js). Prefer the Tailwind classes (`evt-*`, `seats-*`,
+ * `rounded-card`) over these variables; the variables live here so any
+ * non-Tailwind consumer (e.g. inline styles) stays in sync.
+ */
+@layer base {
+  :root {
+    --evt-bg: #0f172a;
+    --evt-surface: #ffffff;
+    --evt-border: #334155;
+    --evt-text: #f8fafc;
+    --evt-secondary: #94a3b8;
+    --evt-muted: #64748b;
+    --evt-primary: #2563eb;
+    --evt-primary-hover: #1d4ed8;
+
+    --evt-seats-plenty: #16a34a;
+    --evt-seats-low: #d97706;
+    --evt-seats-sold-out: #dc2626;
+
+    --evt-badge-concert-bg: #ede9fe;
+    --evt-badge-concert-text: #581c87;
+    --evt-badge-conference-bg: #dbeafe;
+    --evt-badge-conference-text: #1e3a8a;
+    --evt-badge-sports-bg: #dcfce7;
+    --evt-badge-sports-text: #14532d;
+    --evt-badge-theatre-bg: #fff1f2;
+    --evt-badge-theatre-text: #881337;
+  }
+}
+
+/* Page background applies to every routed page individually via
+   bg-evt-bg; keep this layer token-only so components opt in explicitly. */
