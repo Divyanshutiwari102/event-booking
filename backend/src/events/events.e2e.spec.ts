@@ -262,4 +262,269 @@ describe('Events (e2e)', () => {
       ]);
     });
   });
+
+  describe('GET /api/events/search', () => {
+    function eventCodes(body: any) {
+      return body.map((e: any) => e.eventCode);
+    }
+
+    async function postAsAdmin(body: any) {
+      return request(app.getHttpServer())
+        .post('/api/events')
+        .set('Authorization', `Bearer ${token('ADMIN', adminId)}`)
+        .send(body);
+    }
+
+    const now = Date.now();
+    const day = 86400000;
+
+    beforeEach(async () => {
+      await postAsAdmin({ ...baseEvent, eventCode: 'EVENT-CONCERT', name: 'Rock Night', venue: 'Arena Hall', category: 'concert', dateTime: new Date(now + 2 * day).toISOString(), price: 1200, seatsAvailable: 50 });
+      await postAsAdmin({ ...baseEvent, eventCode: 'EVENT-CONF', name: 'Tech Summit', venue: 'Convention Center', category: 'conference', dateTime: new Date(now + 5 * day).toISOString(), price: 2500, seatsAvailable: 30 });
+      await postAsAdmin({ ...baseEvent, eventCode: 'EVENT-SPORT', name: 'City Marathon', venue: 'Central Park', category: 'sports', dateTime: new Date(now + 30 * day).toISOString(), price: 800, seatsAvailable: 100 });
+    });
+
+    it('filters by name contains, case-insensitive', async () => {
+      const res = await request(app.getHttpServer())
+        .get('/api/events/search')
+        .set('Authorization', `Bearer ${token('USER', userId)}`)
+        .query({ name: 'NIGHT' });
+      expect(res.status).toBe(200);
+      expect(eventCodes(res.body)).toEqual(['EVENT-CONCERT']);
+    });
+
+    it('filters by venue contains, case-insensitive', async () => {
+      const res = await request(app.getHttpServer())
+        .get('/api/events/search')
+        .set('Authorization', `Bearer ${token('USER', userId)}`)
+        .query({ venue: 'park' });
+      expect(res.status).toBe(200);
+      expect(eventCodes(res.body)).toEqual(['EVENT-SPORT']);
+    });
+
+    it('filters by category exact match, case-insensitive', async () => {
+      const res = await request(app.getHttpServer())
+        .get('/api/events/search')
+        .set('Authorization', `Bearer ${token('USER', userId)}`)
+        .query({ category: 'Conference' });
+      expect(res.status).toBe(200);
+      expect(eventCodes(res.body)).toEqual(['EVENT-CONF']);
+    });
+
+    it('filters by from and to inclusive dates', async () => {
+      const from = new Date(now + 3 * day).toISOString().slice(0, 10); // excludes the +2-day concert
+      const to = new Date(now + 31 * day).toISOString().slice(0, 10); // includes the +30-day sports event
+      const res = await request(app.getHttpServer())
+        .get('/api/events/search')
+        .set('Authorization', `Bearer ${token('USER', userId)}`)
+        .query({ from, to });
+      expect(res.status).toBe(200);
+      expect(eventCodes(res.body)).toEqual(['EVENT-CONF', 'EVENT-SPORT']);
+    });
+
+    it('filters by minPrice and maxPrice in rupees', async () => {
+      const res = await request(app.getHttpServer())
+        .get('/api/events/search')
+        .set('Authorization', `Bearer ${token('USER', userId)}`)
+        .query({ minPrice: 1000, maxPrice: 1500 });
+      expect(res.status).toBe(200);
+      expect(eventCodes(res.body)).toEqual(['EVENT-CONCERT']);
+    });
+
+    it('combines filters with AND', async () => {
+      const res = await request(app.getHttpServer())
+        .get('/api/events/search')
+        .set('Authorization', `Bearer ${token('USER', userId)}`)
+        .query({ name: 'Rock', category: 'sports' });
+      expect(res.status).toBe(200);
+      expect(eventCodes(res.body)).toEqual([]);
+    });
+
+    it('rejects from after to with 400', async () => {
+      const res = await request(app.getHttpServer())
+        .get('/api/events/search')
+        .set('Authorization', `Bearer ${token('USER', userId)}`)
+        .query({ from: new Date(now + 30 * day).toISOString(), to: new Date(now + 2 * day).toISOString() });
+      expect(res.status).toBe(400);
+      expect(res.body.message).toBeDefined();
+    });
+
+    it('rejects minPrice greater than maxPrice with 400', async () => {
+      const res = await request(app.getHttpServer())
+        .get('/api/events/search')
+        .set('Authorization', `Bearer ${token('USER', userId)}`)
+        .query({ minPrice: 3000, maxPrice: 800 });
+      expect(res.status).toBe(400);
+      expect(res.body.message).toBeDefined();
+    });
+
+    it('rejects an invalid date with 400', async () => {
+      const res = await request(app.getHttpServer())
+        .get('/api/events/search')
+        .set('Authorization', `Bearer ${token('USER', userId)}`)
+        .query({ from: 'not-a-date' });
+      expect(res.status).toBe(400);
+      expect(res.body.message).toBeDefined();
+    });
+
+    it('rejects an unknown query parameter with 400', async () => {
+      const res = await request(app.getHttpServer())
+        .get('/api/events/search')
+        .set('Authorization', `Bearer ${token('USER', userId)}`)
+        .query({ foo: 'bar' });
+      expect(res.status).toBe(400);
+    });
+  });
+
+  describe('PUT /api/events/:id', () => {
+    async function postAsAdmin(body: any) {
+      return request(app.getHttpServer())
+        .post('/api/events')
+        .set('Authorization', `Bearer ${token('ADMIN', adminId)}`)
+        .send(body);
+    }
+
+    const uuidRegex = /^[0-9a-f-]{36}$/;
+
+    it('updates an event and returns it with price in rupees', async () => {
+      const created = await postAsAdmin(baseEvent);
+      const eventId = created.body.id;
+
+      const res = await request(app.getHttpServer())
+        .put(`/api/events/${eventId}`)
+        .set('Authorization', `Bearer ${token('ADMIN', adminId)}`)
+        .send({ name: 'Renamed Night', price: 2250, venue: 'New Hall' });
+      expect(res.status).toBe(200);
+      expect(res.body.id).toBe(eventId);
+      expect(res.body.name).toBe('Renamed Night');
+      expect(res.body.price).toBe(2250);
+      expect(res.body.venue).toBe('New Hall');
+      // seatsAvailable is not touched by PUT.
+      expect(res.body.seatsAvailable).toBe(100);
+      expect(res.body.eventCode).toBe(baseEvent.eventCode);
+      expect(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/.test(res.body.dateTime)).toBe(true);
+    });
+
+    it('rejects seatsAvailable in the body with 400', async () => {
+      const created = await postAsAdmin(baseEvent);
+      const res = await request(app.getHttpServer())
+        .put(`/api/events/${created.body.id}`)
+        .set('Authorization', `Bearer ${token('ADMIN', adminId)}`)
+        .send({ seatsAvailable: 999 });
+      expect(res.status).toBe(400);
+    });
+
+    it('rejects an unknown event id with 404', async () => {
+      const res = await request(app.getHttpServer())
+        .put('/api/events/00000000-0000-0000-0000-000000000000')
+        .set('Authorization', `Bearer ${token('ADMIN', adminId)}`)
+        .send({ name: 'Renamed' });
+      expect(res.status).toBe(404);
+      expect(res.body.message).toBeDefined();
+    });
+
+    it('rejects a non-uuid id with 400', async () => {
+      const res = await request(app.getHttpServer())
+        .put('/api/events/not-a-uuid')
+        .set('Authorization', `Bearer ${token('ADMIN', adminId)}`)
+        .send({ name: 'Renamed' });
+      expect(res.status).toBe(400);
+    });
+
+    it('rejects a duplicate eventCode on update with 409', async () => {
+      const first = await postAsAdmin(baseEvent);
+      const second = await postAsAdmin({ ...baseEvent, eventCode: 'OTHER-EVENT-001' });
+      const res = await request(app.getHttpServer())
+        .put(`/api/events/${second.body.id}`)
+        .set('Authorization', `Bearer ${token('ADMIN', adminId)}`)
+        .send({ eventCode: baseEvent.eventCode });
+      expect(res.status).toBe(409);
+      expect(res.body.message).toBeDefined();
+    });
+
+    it('rejects a past dateTime on update with 400', async () => {
+      const created = await postAsAdmin(baseEvent);
+      const res = await request(app.getHttpServer())
+        .put(`/api/events/${created.body.id}`)
+        .set('Authorization', `Bearer ${token('ADMIN', adminId)}`)
+        .send({ dateTime: new Date(Date.now() - 86400000).toISOString() });
+      expect(res.status).toBe(400);
+    });
+
+    it('returns the updated eventCode in the response', async () => {
+      const created = await postAsAdmin(baseEvent);
+      const res = await request(app.getHttpServer())
+        .put(`/api/events/${created.body.id}`)
+        .set('Authorization', `Bearer ${token('ADMIN', adminId)}`)
+        .send({ eventCode: 'UPDATED-CODE-001' });
+      expect(res.status).toBe(200);
+      expect(res.body.eventCode).toBe('UPDATED-CODE-001');
+      expect(uuidRegex.test(res.body.id)).toBe(true);
+    });
+  });
+
+  describe('DELETE /api/events/:id', () => {
+    async function postAsAdmin(body: any) {
+      return request(app.getHttpServer())
+        .post('/api/events')
+        .set('Authorization', `Bearer ${token('ADMIN', adminId)}`)
+        .send(body);
+    }
+
+    it('deletes an event with no bookings -> 204', async () => {
+      const created = await postAsAdmin(baseEvent);
+      const res = await request(app.getHttpServer())
+        .delete(`/api/events/${created.body.id}`)
+        .set('Authorization', `Bearer ${token('ADMIN', adminId)}`);
+      expect(res.status).toBe(204);
+    });
+
+    it('returns 409 when the event has any booking', async () => {
+      const event = await prisma.event.create({
+        data: {
+          eventCode: baseEvent.eventCode,
+          name: baseEvent.name,
+          venue: baseEvent.venue,
+          category: baseEvent.category,
+          dateTime: baseEvent.dateTime,
+          pricePaise: Math.round(baseEvent.price * 100),
+          seatsAvailable: baseEvent.seatsAvailable,
+          createdById: adminId,
+        },
+      });
+      await prisma.booking.create({
+        data: {
+          id: 'booking-for-delete-test',
+          userId,
+          eventId: event.id,
+          tickets: 2,
+          totalPricePaise: baseEvent.price * 100 * 2,
+        },
+      });
+      const res = await request(app.getHttpServer())
+        .delete(`/api/events/${event.id}`)
+        .set('Authorization', `Bearer ${token('ADMIN', adminId)}`);
+      expect(res.status).toBe(409);
+      expect(res.body.message).toBeDefined();
+      // the event must still exist
+      const check = await request(app.getHttpServer())
+        .get('/api/events')
+        .set('Authorization', `Bearer ${token('USER', userId)}`);
+      expect(check.body.map((e: any) => e.id)).toContain(event.id);
+    });
+
+    it('rejects an unknown event id with 404', async () => {
+      const res = await request(app.getHttpServer())
+        .delete('/api/events/00000000-0000-0000-0000-000000000000')
+        .set('Authorization', `Bearer ${token('ADMIN', adminId)}`);
+      expect(res.status).toBe(404);
+    });
+
+    it('rejects a non-uuid id with 400', async () => {
+      const res = await request(app.getHttpServer())
+        .delete('/api/events/not-a-uuid')
+        .set('Authorization', `Bearer ${token('ADMIN', adminId)}`);
+      expect(res.status).toBe(400);
+    });
+  });
 });
