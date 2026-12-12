@@ -23,6 +23,10 @@ export class AuthService {
   ) {}
 
   async register(dto: RegisterDto) {
+    // Emails are normalised (trim + lowercase) before any lookup or write so
+    // 'Alice@X.com' and 'alice@x.com' are the same user.
+    const email = dto.email.trim().toLowerCase();
+
     const passwordHash = await bcrypt.hash(
       dto.password,
       Number(process.env.BCRYPT_SALT_ROUNDS ?? 10),
@@ -31,7 +35,7 @@ export class AuthService {
     try {
       const user = await this.prisma.user.create({
         data: {
-          email: dto.email,
+          email,
           name: dto.name,
           password: passwordHash,
           // role defaults to USER in the schema; register never accepts a role.
@@ -49,7 +53,9 @@ export class AuthService {
   }
 
   async login(dto: LoginDto) {
-    const user = await this.prisma.user.findUnique({ where: { email: dto.email } });
+    // Emails are normalised (trim + lowercase) so login is case-insensitive.
+    const email = dto.email.trim().toLowerCase();
+    const user = await this.prisma.user.findUnique({ where: { email } });
 
     // Generic failure message: do not reveal whether the email exists.
     if (!user) {
