@@ -1,5 +1,6 @@
 import { execFileSync } from 'child_process';
 import { join } from 'path';
+import { tmpdir } from 'os';
 
 /**
  * main.ts requires JWT_SECRET before the Nest application is created, so a
@@ -21,9 +22,14 @@ describe('main bootstrap fail-fast (JWT_SECRET)', () => {
       execFileSync(process.execPath, [
         require.resolve('ts-node/dist/bin.js'),
         '--transpile-only',
+        '--project',
+        join(__dirname, '..', 'tsconfig.json'),
         join(__dirname, 'main.ts'),
       ], {
-        cwd: join(__dirname, '..'),
+        // Spawn from a directory that has no .env: dotenv (loaded by
+        // ConfigModule when AppModule is imported, before requireEnv runs)
+        // must not be able to restore JWT_SECRET from backend/.env.
+        cwd: tmpdir(),
         env,
         timeout: 25000,
         maxBuffer: 50 * 1024 * 1024,
