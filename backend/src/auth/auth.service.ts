@@ -4,6 +4,7 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
+import type ms from 'ms';
 import { PrismaService } from '../common/prisma/prisma.service';
 import * as bcrypt from 'bcryptjs';
 import { RegisterDto } from './dto/register.dto';
@@ -60,9 +61,10 @@ export class AuthService {
       throw new UnauthorizedException('Invalid credentials');
     }
 
+    // JWT_EXPIRES_IN is an ms-style string; see comment in auth.module.ts.
     const access_token = this.jwt.sign(
       { sub: user.id, email: user.email, role: user.role },
-      { expiresIn: process.env.JWT_EXPIRES_IN ?? '7d' },
+      { expiresIn: (process.env.JWT_EXPIRES_IN ?? '7d') as ms.StringValue },
     );
 
     return {

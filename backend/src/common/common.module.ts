@@ -1,5 +1,12 @@
-import { Module } from '@nestjs/common';
+import { Module, Global } from '@nestjs/common';
+import { PrismaService } from './prisma/prisma.service';
+import { ClockService } from './clock/clock.service';
 
-// Placeholder — shared guards, DTOs, exception filters, and the injectable Clock service.
-@Module({})
+// Global so every feature module (auth, events, bookings) can inject
+// PrismaService and ClockService without re-importing CommonModule.
+@Global()
+@Module({
+  providers: [PrismaService, ClockService],
+  exports: [PrismaService, ClockService],
+})
 export class CommonModule {}

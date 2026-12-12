@@ -29,7 +29,11 @@ describe('Auth guards (e2e)', () => {
     await app.close();
   });
 
-  const base = request(app.getHttpServer());
+  let base: ReturnType<typeof request>;
+
+  beforeAll(async () => {
+    base = request(app.getHttpServer());
+  });
 
   it('rejects a request with no bearer token -> 401', async () => {
     const res = await base.get('/guard/me');
