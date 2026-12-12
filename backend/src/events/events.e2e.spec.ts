@@ -1,9 +1,9 @@
-import { INestApplication, ValidationPipe } from '@nestjs/common';
+import { INestApplication } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import { Test } from '@nestjs/testing';
 import { PrismaService } from '../common/prisma/prisma.service';
-import { HttpExceptionFilter } from '../common/exception/http-exception.filter';
 import { AppModule } from '../app.module';
+import { configureApp } from '../app-config';
 import * as bcrypt from 'bcryptjs';
 import request from 'supertest';
 
@@ -13,23 +13,14 @@ process.env.DATABASE_URL =
   'postgresql://eventuser:eventpass@127.0.0.1:54329/event_booking_test?schema=public';
 
 /**
- * Builds an in-process Nest app wired the same way main.ts does (global /api
- * prefix, whitelisting ValidationPipe, consistent error filter) so e2e tests
- * exercise the real request handling without binding a TCP port.
+ * Builds an in-process Nest app wired with the real application configuration
+ * (configureApp, the same one main.ts uses) so e2e tests exercise the actual
+ * API surface without binding a TCP port.
  */
 async function createTestApp() {
   const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
   const app = moduleRef.createNestApplication();
-  app.setGlobalPrefix('api');
-  app.useGlobalPipes(
-    new ValidationPipe({
-      whitelist: true,
-      forbidNonWhitelisted: true,
-      transform: true,
-      transformOptions: { enableImplicitConversion: true },
-    }),
-  );
-  app.useGlobalFilters(new HttpExceptionFilter());
+  configureApp(app);
   return { app, moduleRef };
 }
 
