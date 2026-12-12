@@ -117,16 +117,20 @@ export class BookingsService {
       if (event.dateTime.getTime() <= now.getTime()) {
         throw new BadRequestException('Cancellations are closed: this event has already started.');
       }
-      // Atomic: restore the seats in the same transaction that flips the status.
+      // Atomic flip: only succeeds when the booking is still CONFIRMED, so
+      // concurrent cancels can't both restore the seats (no read-then-write).
+      const flipped = await tx.booking.updateMany({
+        where: { id: bookingId, status: 'CONFIRMED' },
+        data: { status: 'CANCELLED' },
+      });
+      if (flipped.count === 0) {
+        throw new ConflictException('This booking has already been cancelled.');
+      }
       await tx.event.updateMany({
         where: { id: booking.eventId },
         data: { seatsAvailable: { increment: booking.tickets } },
       });
-      const cancelled = await tx.booking.update({
-        where: { id: bookingId },
-        data: { status: 'CANCELLED' },
-      });
-      return this.presentBooking(cancelled, event);
+      return this.presentBooking({ ...booking, status: 'CANCELLED' }, event);
     });
   }
 
