@@ -14,9 +14,9 @@ describe('debounce', () => {
     const fn = vi.fn();
     const cancelled = debounce(fn, 400);
 
-    fn('a');
-    fn('b');
-    fn('c');
+    cancelled('a');
+    cancelled('b');
+    cancelled('c');
 
     expect(fn).not.toHaveBeenCalled();
     vi.advanceTimersByTime(399);
@@ -29,8 +29,8 @@ describe('debounce', () => {
   it('returns a cancel function that stops the pending invocation', () => {
     const fn = vi.fn();
     const cancelled = debounce(fn, 400);
-    fn('a');
-    cancelled();
+    cancelled('a');
+    cancelled.cancel();
     vi.advanceTimersByTime(1000);
     expect(fn).not.toHaveBeenCalled();
   });

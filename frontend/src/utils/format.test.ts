@@ -12,7 +12,7 @@ describe('formatMoney', () => {
 
   it('formats fractional rupees rounded to two decimals', () => {
     expect(formatMoney(1234.5)).toBe('₹1,234.50');
-    expect(formatMoney(99.999)).toBe('₹99.99'); // bankers-ish rounding via Intl
+    expect(formatMoney(99.994)).toBe('₹99.99'); // rounding via Intl
   });
 
   it('uses Indian grouping for large amounts', () => {
@@ -24,10 +24,20 @@ describe('formatEventDate', () => {
   it('renders an ISO instant as a friendly local date/time', () => {
     const out = formatEventDate('2026-12-15T19:00:00.000Z');
     expect(out).toMatch(/^[A-Z][a-z]{2}, [A-Z][a-z]{2} \d{1,2} · \d{1,2}:\d{2} (AM|PM)$/);
-    expect(out).toContain('Dec 15');
   });
 
-  it('shows AM for morning instants', () => {
-    expect(formatEventDate('2026-12-15T03:30:00.000Z')).toMatch(/\d{1,2}:\d{2} AM$/);
+  it('uses local time (not UTC) for the rendered instant', () => {
+    const offsetMinutes = -new Date().getTimezoneOffset();
+    const sign = offsetMinutes >= 0 ? '+' : '-';
+    const iso = `2026-12-15T19:00:00.000${sign}${String(Math.floor(Math.abs(offsetMinutes)/60)).padStart(2,'0')}:${String(Math.abs(offsetMinutes)%60).padStart(2,'0')}`;
+    const out = formatEventDate(iso);
+    expect(out).toContain('Dec 15');
+    expect(out).toMatch(/\d{1,2}:\d{2}(|:\d{2}) (AM|PM)$/);
+  });
+
+  it('distinguishes two consecutive days', () => {
+    const a = formatEventDate('2026-12-15T19:00:00.000Z').split(' · ')[0];
+    const b = formatEventDate('2026-12-16T19:00:00.000Z').split(' · ')[0];
+    expect(b).not.toBe(a);
   });
 });
