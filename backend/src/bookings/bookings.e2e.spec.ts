@@ -88,6 +88,47 @@ describe('Bookings (e2e)', () => {
       .send(body);
   }
 
+  describe('POST /api/events/:id/add-seats', () => {
+    it('adds seats and returns the updated event -> 200', async () => {
+      const created = await postAsAdmin(baseEvent);
+      const eventId = created.body.id;
+
+      const res = await request(app.getHttpServer())
+        .post(`/api/events/${eventId}/add-seats`)
+        .set('Authorization', `Bearer ${token('ADMIN', adminId)}`)
+        .send({ seats: 10 });
+      expect(res.status).toBe(200);
+      expect(res.body.id).toBe(eventId);
+      expect(res.body.seatsAvailable).toBe(baseEvent.seatsAvailable + 10);
+      expect(res.body.price).toBe(1500);
+
+      const event = await prisma.event.findUnique({ where: { id: eventId } });
+      expect(event!.seatsAvailable).toBe(baseEvent.seatsAvailable + 10);
+    });
+
+    it('rejects a non-admin user with 403 and a missing token with 401', async () => {
+      const created = await postAsAdmin(baseEvent);
+      const asUser = await request(app.getHttpServer())
+        .post(`/api/events/${created.body.id}/add-seats`)
+        .set('Authorization', `Bearer ${token('USER', userId)}`)
+        .send({ seats: 10 });
+      expect(asUser.status).toBe(403);
+      const asNobody = await request(app.getHttpServer())
+        .post(`/api/events/${created.body.id}/add-seats`)
+        .send({ seats: 10 });
+      expect(asNobody.status).toBe(401);
+    });
+
+    it('rejects an unknown event with 404', async () => {
+      const res = await request(app.getHttpServer())
+        .post('/api/events/00000000-0000-0000-0000-000000000000/add-seats')
+        .set('Authorization', `Bearer ${token('ADMIN', adminId)}`)
+        .send({ seats: 10 });
+      expect(res.status).toBe(404);
+      expect(res.body.message).toBeDefined();
+    });
+  });
+
   describe('POST /api/events/:id/book', () => {
     it('requires a bearer token -> 401', async () => {
       const created = await postAsAdmin(baseEvent);
