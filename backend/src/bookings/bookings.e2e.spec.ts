@@ -95,6 +95,43 @@ describe('Bookings (e2e)', () => {
       expect(res.status).toBe(401);
     });
 
+    it.each([0, -1, 1.5, '2'])('rejects tickets %p with 400', async (tickets) => {
+      const created = await postAsAdmin(baseEvent);
+      const res = await request(app.getHttpServer())
+        .post(`/api/events/${created.body.id}/book`)
+        .set('Authorization', `Bearer ${token('USER', userId)}`)
+        .send({ tickets });
+      expect(res.status).toBe(400);
+      expect(res.body.message).toBeDefined();
+    });
+
+    it('rejects missing tickets with 400', async () => {
+      const created = await postAsAdmin(baseEvent);
+      const res = await request(app.getHttpServer())
+        .post(`/api/events/${created.body.id}/book`)
+        .set('Authorization', `Bearer ${token('USER', userId)}`)
+        .send({});
+      expect(res.status).toBe(400);
+    });
+
+    it('rejects extra fields with 400', async () => {
+      const created = await postAsAdmin(baseEvent);
+      const res = await request(app.getHttpServer())
+        .post(`/api/events/${created.body.id}/book`)
+        .set('Authorization', `Bearer ${token('USER', userId)}`)
+        .send({ tickets: 1, extra: 'nope' });
+      expect(res.status).toBe(400);
+    });
+
+    it('rejects null tickets with 400', async () => {
+      const created = await postAsAdmin(baseEvent);
+      const res = await request(app.getHttpServer())
+        .post(`/api/events/${created.body.id}/book`)
+        .set('Authorization', `Bearer ${token('USER', userId)}`)
+        .send({ tickets: null });
+      expect(res.status).toBe(400);
+    });
+
     it('books tickets and decrements seats -> 201', async () => {
       const created = await postAsAdmin(baseEvent);
       const eventId = created.body.id;
