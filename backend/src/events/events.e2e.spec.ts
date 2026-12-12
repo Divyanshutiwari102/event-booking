@@ -500,6 +500,7 @@ describe('Events (e2e)', () => {
           userId,
           eventId: event.id,
           tickets: 2,
+          unitPricePaise: Math.round(baseEvent.price * 100),
           totalPricePaise: baseEvent.price * 100 * 2,
         },
       });
