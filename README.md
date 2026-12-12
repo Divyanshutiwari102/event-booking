@@ -21,7 +21,10 @@ Built as a TDD kata (red → green → refactor) with a clear Git commit history
 - **`GET /api/events/search`** (declared before `/:id`): optional `name` and `venue` (contains, case-insensitive), `category` (exact, case-insensitive), `from` and `to` (ISO dates, inclusive), `minPrice` and `maxPrice` (rupees). Filters combine with AND; invalid values, `from > to`, or `minPrice > maxPrice` -> 400.
 - **`PUT /api/events/:id`:** updates name, venue, category, dateTime, price and eventCode. `seatsAvailable` is not accepted — seats change only through booking, cancelling and add-seats — and sending it returns 400 via `forbidNonWhitelisted`. Non-uuid id -> 400 (`ParseUUIDPipe`); unknown id -> 404; duplicate code -> 409.
 - **`DELETE /api/events/:id`:** -> 204; 409 if the event has any bookings.
-- Seat mutations (booking, cancelling, add-seats) are atomic (no read-then-write) — implemented in later steps.
+- **Bookings:** `POST /api/events/:id/book` (protected, any role) takes `{ tickets }` — an integer >= 1 — and decrements seats atomically: a single conditional `updateMany` (`seatsAvailable >= tickets` AND `dateTime > now` by `ClockService`) inside one Prisma transaction, never read-then-write. If nothing is decremented, the reason is classified from a follow-up read: unknown event -> 404, event already started -> 400, not enough seats -> 409 (seats left unchanged). The price at booking time is persisted as `unitPricePaise`/`totalPricePaise`; booking status is `CONFIRMED`.
+- `POST /api/events/:id/add-seats` (ADMIN only) takes `{ seats }` — integer 1..100000 — and increments seats atomically via one `updateMany`; unknown event -> 404. Returns the updated event.
+- `GET /api/bookings/me` (protected) returns the caller's bookings newest first (`bookedAt desc`), each with nested event details, prices in rupees, and a `cancellable` flag (`status !== CANCELLED` and `dateTime > now`).
+- `POST /api/bookings/:id/cancel` (protected) is owner only (else 403); rejects past-event bookings with 400 and a second cancel with 409. Atomic: a conditional flip `status CONFIRMED -> CANCELLED` then a seats increment by the booked ticket count, in the same transaction — concurrent cancels restore the seats exactly once.
 
 ## Prerequisites
 - Node.js v24+ and npm
