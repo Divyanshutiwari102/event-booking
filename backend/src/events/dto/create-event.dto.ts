@@ -1,5 +1,6 @@
 import { Transform } from 'class-transformer';
-import { IsInt, IsISO8601, IsNotEmpty, IsNumber, IsString, Min } from 'class-validator';
+import { IsISO8601, IsNotEmpty, IsNumber, IsString, Min } from 'class-validator';
+import { IsStrictInteger } from '../../common/validation/is-strict-integer.decorator';
 import { IsStrictNumber } from '../../common/validation/is-strict-number.decorator';
 
 /**
@@ -40,8 +41,14 @@ export class CreateEventDto {
   @Min(0)
   price: number;
 
-  @Transform(({ value }) => Number(value))
-  @IsInt()
+  @Transform(({ value }) => {
+    // Leave null, "" and non-numeric values untouched so IsStrictInteger
+    // rejects them with 400 instead of silently coercing them to 0.
+    if (value === null || value === '' || value === undefined) return value;
+    const n = Number(value);
+    return Number.isFinite(n) ? n : value;
+  })
+  @IsStrictInteger()
   @Min(0)
   seatsAvailable: number;
 }
