@@ -3,6 +3,7 @@ import { Test } from '@nestjs/testing';
 import { PrismaService } from '../common/prisma/prisma.service';
 import { HttpExceptionFilter } from '../common/exception/http-exception.filter';
 import { AppModule } from '../app.module';
+import * as bcrypt from 'bcryptjs';
 import request from 'supertest';
 
 // E2E tests run against the separate test database.
@@ -90,6 +91,53 @@ describe('Auth (e2e)', () => {
       const res = await register(baseUser);
       expect(res.status).toBe(409);
       expect(res.body.message).toBeDefined();
+    });
+  });
+
+  describe('POST /api/auth/login', () => {
+    const email = 'alice@example.com';
+    const password = 'password123';
+
+    beforeEach(async () => {
+      const passwordHash = await bcrypt.hash(password, 10);
+      await prisma.user.create({
+        data: { email, name: 'Alice', password: passwordHash },
+        select: { id: true },
+      });
+    });
+
+    it('returns an access token and the user profile', async () => {
+      const res = await request(app.getHttpServer())
+        .post('/api/auth/login')
+        .send({ email, password });
+      expect(res.status).toBe(200);
+      expect(res.body.access_token).toBeDefined();
+      expect(typeof res.body.access_token).toBe('string');
+      expect(res.body.user).toMatchObject({
+        email,
+        name: 'Alice',
+        role: 'USER',
+      });
+      expect(res.body.user.id).toBeDefined();
+      expect(res.body.user.password).toBeUndefined();
+    });
+
+    it('rejects a wrong password with a generic 401', async () => {
+      const res = await request(app.getHttpServer())
+        .post('/api/auth/login')
+        .send({ email, password: 'wrongpassword' });
+      expect(res.status).toBe(401);
+      expect(res.body.message).toBe('Invalid credentials');
+      expect(res.body.error).toBe('Unauthorized');
+    });
+
+    it('rejects an unknown email with the same generic 401', async () => {
+      const res = await request(app.getHttpServer())
+        .post('/api/auth/login')
+        .send({ email: 'nope@example.com', password });
+      expect(res.status).toBe(401);
+      expect(res.body.message).toBe('Invalid credentials');
+      expect(res.body.error).toBe('Unauthorized');
     });
   });
 });
