@@ -132,6 +132,61 @@ describe('Bookings (e2e)', () => {
       expect(res.status).toBe(400);
     });
 
+    it('rejects a past event with 400', async () => {
+      const event = await prisma.event.create({
+        data: {
+          eventCode: 'PAST-BOOK-001',
+          name: 'Past Night',
+          venue: 'Grand Hall',
+          category: 'concert',
+          dateTime: new Date(Date.now() - 86400000),
+          pricePaise: 10000,
+          seatsAvailable: 5,
+          createdById: adminId,
+        },
+      });
+      const res = await request(app.getHttpServer())
+        .post(`/api/events/${event.id}/book`)
+        .set('Authorization', `Bearer ${token('USER', userId)}`)
+        .send({ tickets: 1 });
+      expect(res.status).toBe(400);
+      expect(res.body.message).toBeDefined();
+    });
+
+    it('rejects more tickets than seats available with 409 and leaves seats unchanged', async () => {
+      const created = await postAsAdmin({ ...baseEvent, eventCode: 'FEW-SEATS-001', seatsAvailable: 1 });
+      const eventId = created.body.id;
+
+      // Take the last seat.
+      const first = await request(app.getHttpServer())
+        .post(`/api/events/${eventId}/book`)
+        .set('Authorization', `Bearer ${token('USER', userId)}`)
+        .send({ tickets: 1 });
+      expect(first.status).toBe(201);
+
+      const res = await request(app.getHttpServer())
+        .post(`/api/events/${eventId}/book`)
+        .set('Authorization', `Bearer ${token('USER', userId)}`)
+        .send({ tickets: 1 });
+      expect(res.status).toBe(409);
+      expect(res.body.message).toBeDefined();
+
+      // Seats still at zero and only one booking row exists.
+      const event = await prisma.event.findUnique({ where: { id: eventId } });
+      expect(event!.seatsAvailable).toBe(0);
+      const count = await prisma.booking.count({ where: { eventId } });
+      expect(count).toBe(1);
+    });
+
+    it('rejects an unknown event with 404', async () => {
+      const res = await request(app.getHttpServer())
+        .post('/api/events/00000000-0000-0000-0000-000000000000/book')
+        .set('Authorization', `Bearer ${token('USER', userId)}`)
+        .send({ tickets: 1 });
+      expect(res.status).toBe(404);
+      expect(res.body.message).toBeDefined();
+    });
+
     it('books tickets and decrements seats -> 201', async () => {
       const created = await postAsAdmin(baseEvent);
       const eventId = created.body.id;
