@@ -127,6 +127,25 @@ describe('Bookings (e2e)', () => {
       expect(res.status).toBe(404);
       expect(res.body.message).toBeDefined();
     });
+
+    it.each([0, -1, 1.5, '2', null, 100001])('rejects seats %p with 400', async (seats) => {
+      const created = await postAsAdmin(baseEvent);
+      const res = await request(app.getHttpServer())
+        .post(`/api/events/${created.body.id}/add-seats`)
+        .set('Authorization', `Bearer ${token('ADMIN', adminId)}`)
+        .send({ seats });
+      expect(res.status).toBe(400);
+      expect(res.body.message).toBeDefined();
+    });
+
+    it('rejects missing seats with 400', async () => {
+      const created = await postAsAdmin(baseEvent);
+      const res = await request(app.getHttpServer())
+        .post(`/api/events/${created.body.id}/add-seats`)
+        .set('Authorization', `Bearer ${token('ADMIN', adminId)}`)
+        .send({});
+      expect(res.status).toBe(400);
+    });
   });
 
   describe('POST /api/events/:id/book', () => {
