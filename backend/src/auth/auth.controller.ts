@@ -6,11 +6,11 @@ import {
   HttpStatus,
 } from '@nestjs/common';
 import { RegisterDto } from './dto/register.dto';
+import { LoginDto } from './dto/login.dto';
 import { AuthService } from './auth.service';
 
 /**
- * Auth endpoints. Registration is public; role is never accepted.
- * The real persistence/hashing logic lives in AuthService (next TDD cycle).
+ * Auth endpoints. Registration and login are public; role is never accepted.
  */
 @Controller('auth')
 export class AuthController {
@@ -20,5 +20,11 @@ export class AuthController {
   @HttpCode(HttpStatus.CREATED)
   register(@Body() dto: RegisterDto) {
     return this.authService.register(dto);
+  }
+
+  @Post('login')
+  @HttpCode(HttpStatus.OK)
+  login(@Body() dto: LoginDto) {
+    return this.authService.login(dto);
   }
 }
