@@ -46,8 +46,10 @@ export class EventsController {
   }
 
   @Get('search')
-  search(@Query() dto: SearchEventsDto) {
-    return this.eventsService.search(dto).map((event) => this.present(event));
+  async search(@Query() dto: SearchEventsDto) {
+    return (await this.eventsService.search(dto)).map((event) =>
+      this.present(event),
+    );
   }
 
   @Put(':id')
