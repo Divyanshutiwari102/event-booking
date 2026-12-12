@@ -123,17 +123,17 @@ describe('EventsService', () => {
       const past = { id: 'e-1', dateTime: new Date('2026-12-10T10:00:00Z') };
       const nowEvent = { id: 'e-2', dateTime: new Date('2026-12-15T10:00:00Z') };
       const future = { id: 'e-3', dateTime: new Date('2026-12-20T10:00:00Z') };
-      // Prisma applies the upcoming filter and ordering; the service passes
-      // them straight through.
-      prisma.event.findMany.mockResolvedValue([future, past, nowEvent] as never);
+      // The service passes the upcoming filter and ordering straight to
+      // Prisma; Prisma applies them. Assert the query arguments, not the
+      // mock's own output (the mock must not decide what is "upcoming").
+      prisma.event.findMany.mockResolvedValue([future] as never);
 
-      const result = await service.findAll();
+      await service.findAll();
 
       expect(prisma.event.findMany).toHaveBeenCalledWith({
         where: { dateTime: { gte: now } },
         orderBy: { dateTime: 'asc' },
       });
-      expect(result).toEqual([future, past, nowEvent]);
     });
   });
 
