@@ -9,6 +9,20 @@ Built as a TDD kata (red → green → refactor) with a clear Git commit history
 - **Backend:** NestJS, TypeScript, Prisma ORM, PostgreSQL, JWT auth, class-validator, Jest, Supertest
 - **Frontend:** React, TypeScript, Vite, Tailwind CSS, React Router, Axios, Vitest, React Testing Library
 
+## Design decisions (assessment PDF is the source of truth)
+
+- **Endpoints and error format** follow the PDF exactly: `{ "statusCode": <int>, "message": "<clear message>", "error": "<short code>" }`. Unknown event -> 404; cancelling someone else's booking -> 403; duplicate event code -> 409.
+- **Authentication:** all `/api/events` routes require a JWT (`JwtAuthGuard`); mutations require `ADMIN` (`RolesGuard`) — no token -> 401, USER -> 403. The user id always comes from the JWT, never the request body.
+- **Auth:** emails are normalised (trim + lowercase) on register and login. `register` never accepts a role (a `role` field is rejected with 400 by the whitelisting `ValidationPipe`); an admin is created only by the seed script. Passwords are bcrypt-hashed and never stored in plain text; the JWT payload contains `sub` and `role`.
+- **JWT:** a single global `JwtModule.registerAsync` wired through `ConfigService` (in `AppModule`) so guards work in any feature module without re-importing. `JWT_SECRET` fails fast — the server refuses to start without it.
+- **Money:** stored as integer **paise** internally (`pricePaise`); the API accepts/returns `price` in **rupees** (number, max 2 decimals, >= 0), converted at the boundary.
+- **Events:** `id` (uuid), `eventCode` (trimmed, non-empty, unique), `name`, `venue`, `category`, `dateTime` (ISO 8601), `price` (rupees), `seatsAvailable` (integer >= 0). `eventCode` uniqueness is enforced by the DB unique constraint; `P2002` is detected via `error.code`, not `instanceof`. `dateTime` must be strictly in the future (validated against an injectable `ClockService`), else 400. `category` is a non-empty string and search matches it case-insensitively.
+- **`GET /api/events`:** upcoming events only (`dateTime >= now` by `ClockService`), ordered by `dateTime` ascending.
+- **`GET /api/events/search`** (declared before `/:id`): optional `name` and `venue` (contains, case-insensitive), `category` (exact, case-insensitive), `from` and `to` (ISO dates, inclusive), `minPrice` and `maxPrice` (rupees). Filters combine with AND; invalid values, `from > to`, or `minPrice > maxPrice` -> 400.
+- **`PUT /api/events/:id`:** updates name, venue, category, dateTime, price and eventCode. `seatsAvailable` is not accepted — seats change only through booking, cancelling and add-seats — and sending it returns 400 via `forbidNonWhitelisted`. Non-uuid id -> 400 (`ParseUUIDPipe`); unknown id -> 404; duplicate code -> 409.
+- **`DELETE /api/events/:id`:** -> 204; 409 if the event has any bookings.
+- Seat mutations (booking, cancelling, add-seats) are atomic (no read-then-write) — implemented in later steps.
+
 ## Prerequisites
 - Node.js v24+ and npm
 - Docker + Docker Compose (for PostgreSQL)
