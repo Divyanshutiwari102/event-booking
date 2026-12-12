@@ -92,6 +92,16 @@ describe('Auth (e2e)', () => {
       expect(res.status).toBe(409);
       expect(res.body.message).toBeDefined();
     });
+
+    it('normalises the email: "Alice@X.com" then "alice@x.com" -> 409', async () => {
+      const first = await register({ ...baseUser, email: 'Alice@X.com' });
+      expect(first.status).toBe(201);
+      expect(first.body.email).toBe('alice@x.com');
+
+      const second = await register({ ...baseUser, email: 'alice@x.com' });
+      expect(second.status).toBe(409);
+      expect(second.body.message).toBeDefined();
+    });
   });
 
   describe('POST /api/auth/login', () => {
@@ -138,6 +148,15 @@ describe('Auth (e2e)', () => {
       expect(res.status).toBe(401);
       expect(res.body.message).toBe('Invalid credentials');
       expect(res.body.error).toBe('Unauthorized');
+    });
+
+    it('logs in with a differently-cased email', async () => {
+      const res = await request(app.getHttpServer())
+        .post('/api/auth/login')
+        .send({ email: 'ALICE@EXAMPLE.COM', password });
+      expect(res.status).toBe(200);
+      expect(res.body.access_token).toBeDefined();
+      expect(res.body.user.email).toBe('alice@example.com');
     });
   });
 });
