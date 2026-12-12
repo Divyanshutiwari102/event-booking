@@ -71,8 +71,8 @@ describe('AuthService', () => {
         name: 'Alice',
         role: 'USER',
       });
-      expect(user.password).toBeUndefined();
-      expect(user.hash).toBeUndefined();
+      expect(Object.keys(user)).not.toContain('password');
+      expect(Object.keys(user)).not.toContain('hash');
     });
 
     it('normalises the email (trim + lowercase)', async () => {
@@ -159,7 +159,7 @@ describe('AuthService', () => {
         name: 'Alice',
         role: 'USER',
       });
-      expect(tokens.user.password).toBeUndefined();
+      expect(Object.keys(tokens.user)).not.toContain('password');
     });
   });
 });

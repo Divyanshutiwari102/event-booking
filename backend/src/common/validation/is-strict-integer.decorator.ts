@@ -9,7 +9,7 @@ export function IsStrictInteger(validationOptions?: ValidationOptions) {
   return function (object: unknown, propertyName: string) {
     registerDecorator({
       name: 'isStrictInteger',
-      target: object.constructor as object,
+      target: (object as { constructor: unknown }).constructor as Function,
       propertyName,
       options: validationOptions,
       validator: {

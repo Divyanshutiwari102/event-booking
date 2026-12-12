@@ -146,7 +146,7 @@ export class BookingsService {
     };
   }
 
-  private presentBookingWithEvent(booking: { id: string; eventId: string; tickets: number; unitPricePaise: number; totalPricePaise: number; bookedAt: Date; status: string }, event: { id: string; eventCode: string; name: string; venue: string; category: string; dateTime: Date; pricePaise: number }, now: Date) {
+  private presentBookingWithEvent(booking: { id: string; eventId: string; tickets: number; unitPricePaise: number; totalPricePaise: number; bookedAt: Date; status: string }, event: { id: string; eventCode: string; name: string; venue: string; category: string; dateTime: Date; pricePaise: number; seatsAvailable: number }, now: Date) {
     return {
       ...this.presentBooking(booking, event),
       event: this.presentEvent(event),

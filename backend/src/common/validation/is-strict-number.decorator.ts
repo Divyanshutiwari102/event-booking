@@ -14,7 +14,7 @@ export function IsStrictNumber(validationOptions?: ValidationOptions) {
   return function (object: unknown, propertyName: string) {
     registerDecorator({
       name: 'isStrictNumber',
-      target: object.constructor as object,
+      target: (object as { constructor: unknown }).constructor as Function,
       propertyName,
       options: validationOptions,
       validator: {
