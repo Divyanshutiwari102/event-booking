@@ -1,0 +1,72 @@
+import { INestApplication, ValidationPipe } from '@nestjs/common';
+import { Test } from '@nestjs/testing';
+import { PrismaService } from '../common/prisma/prisma.service';
+import { HttpExceptionFilter } from '../common/exception/http-exception.filter';
+import { AppModule } from '../app.module';
+import request from 'supertest';
+
+// E2E tests run against the separate test database.
+process.env.DATABASE_URL =
+  process.env.TEST_DATABASE_URL ??
+  'postgresql://eventuser:eventpass@127.0.0.1:54329/event_booking_test?schema=public';
+
+/**
+ * Builds an in-process Nest app wired the same way main.ts does (global /api
+ * prefix, whitelisting ValidationPipe, consistent error filter) so e2e tests
+ * exercise the real request handling without binding a TCP port.
+ */
+async function createTestApp() {
+  const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
+  const app = moduleRef.createNestApplication();
+  app.setGlobalPrefix('api');
+  app.useGlobalPipes(
+    new ValidationPipe({
+      whitelist: true,
+      forbidNonWhitelisted: true,
+      transform: true,
+    }),
+  );
+  app.useGlobalFilters(new HttpExceptionFilter());
+  return { app, moduleRef };
+}
+
+async function truncateTables(prisma: PrismaService) {
+  // Order matters: Booking references User and Event.
+  await prisma.$executeRawUnsafe(
+    'TRUNCATE TABLE "Booking", "Event", "User" RESTART IDENTITY CASCADE;',
+  );
+}
+
+describe('Auth (e2e)', () => {
+  let app: INestApplication;
+  let prisma: PrismaService;
+
+  beforeAll(async () => {
+    const { app: testApp, moduleRef } = await createTestApp();
+    app = testApp;
+    prisma = moduleRef.get(PrismaService);
+    await app.init();
+  });
+
+  afterEach(async () => {
+    await truncateTables(prisma);
+  });
+
+  afterAll(async () => {
+    await app.close();
+  });
+
+  describe('POST /api/auth/register', () => {
+    it('rejects a "role" field with 400 (role is never accepted)', async () => {
+      const res = await request(app.getHttpServer())
+        .post('/api/auth/register')
+        .send({
+          name: 'Alice',
+          email: 'alice@example.com',
+          password: 'password123',
+          role: 'ADMIN',
+        });
+      expect(res.status).toBe(400);
+    });
+  });
+});
