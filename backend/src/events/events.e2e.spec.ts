@@ -220,6 +220,17 @@ describe('Events (e2e)', () => {
       expect(res.status).toBe(400);
     });
 
+    it.each([null, '', 'abc'])('rejects price %p with 400', async (price) => {
+      // null, "" and "abc" are not valid prices: they must be rejected with
+      // 400, not silently stored as 0.
+      const res = await request(app.getHttpServer())
+        .post('/api/events')
+        .set('Authorization', `Bearer ${token('ADMIN', adminId)}`)
+        .send({ ...baseEvent, eventCode: `BAD-PRICE-${String(price)}`, price });
+      expect(res.status).toBe(400);
+      expect(res.body.message).toBeDefined();
+    });
+
     it('rejects a whitespace-only eventCode with 400', async () => {
       const res = await request(app.getHttpServer())
         .post('/api/events')
