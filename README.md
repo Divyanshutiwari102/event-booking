@@ -35,13 +35,28 @@ Built as a TDD kata (red → green → refactor) with a clear Git commit history
 ### Backend
 ```bash
 cd backend
-cp .env.example .env          # edit values; .env is never committed
-docker compose up -d          # start PostgreSQL
+cp .env.example .env          # edit values; .env is gitignored and never committed
+docker compose up -d          # PostgreSQL at 127.0.0.1:54329
 npm install
-npx prisma migrate dev --name init
+npx prisma migrate dev        # apply migrations to the dev database
 npm run seed                  # creates admin + sample events (ADMIN_EMAIL / ADMIN_PASSWORD from .env)
 npm run start:dev             # API on http://localhost:3000
 ```
+
+**Ports**
+
+| Service | URL |
+|---------|-----|
+| PostgreSQL | 127.0.0.1:54329 (mapped to container port 5432) |
+| API | http://localhost:3000 (overridable with `PORT`) |
+| Web | http://localhost:5173 (Vite dev server) |
+
+**Environment variables** (`backend/.env.example` → `backend/.env`)
+
+- `DATABASE_URL` / `TEST_DATABASE_URL` — dev and test databases on port 54329.
+- `JWT_SECRET` (required — the server refuses to start without it), `JWT_EXPIRES_IN`, `BCRYPT_SALT_ROUNDS`.
+- `ADMIN_EMAIL` / `ADMIN_PASSWORD` — the admin is created only by the seed script; `register` never accepts a role.
+- `CORS_ORIGINS` — comma-separated list of allowed CORS origins (default `http://localhost:5173`); the API at :3000 accepts calls from the web app at :5173.
 
 ### Frontend
 ```bash
