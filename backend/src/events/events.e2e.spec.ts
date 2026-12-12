@@ -143,4 +143,98 @@ describe('Events (e2e)', () => {
       expect(res.status).toBe(201);
     });
   });
+
+  describe('POST /api/events', () => {
+    beforeEach(async () => {
+      await request(app.getHttpServer())
+        .post('/api/events')
+        .set('Authorization', `Bearer ${token('ADMIN', adminId)}`)
+        .send(baseEvent);
+    });
+
+    it('creates an event and returns it with price in rupees', async () => {
+      const res = await request(app.getHttpServer())
+        .post('/api/events')
+        .set('Authorization', `Bearer ${token('ADMIN', adminId)}`)
+        .send({ ...baseEvent, eventCode: 'CONCERT-2026-002' });
+      expect(res.status).toBe(201);
+      expect(res.body.id).toBeDefined();
+      expect(res.body.eventCode).toBe('CONCERT-2026-002');
+      expect(res.body.name).toBe('Symphony Night');
+      expect(res.body.venue).toBe('Grand Hall');
+      expect(res.body.category).toBe('concert');
+      expect(Math.abs(new Date(res.body.dateTime).getTime() - new Date(baseEvent.dateTime).getTime())).toBeLessThan(1000);
+      expect(res.body.price).toBe(1500);
+      expect(res.body.seatsAvailable).toBe(100);
+      expect(res.body.password).toBeUndefined();
+    });
+
+    it('stores price as paise internally (1500 rupees -> 150000 paise)', async () => {
+      const res = await request(app.getHttpServer())
+        .post('/api/events')
+        .set('Authorization', `Bearer ${token('ADMIN', adminId)}`)
+        .send({ ...baseEvent, eventCode: 'CONCERT-2026-003', price: 1500.5 });
+      expect(res.status).toBe(201);
+      expect(res.body.price).toBe(1500.5);
+    });
+
+    it('rejects a duplicate eventCode with 409', async () => {
+      const res = await request(app.getHttpServer())
+        .post('/api/events')
+        .set('Authorization', `Bearer ${token('ADMIN', adminId)}`)
+        .send(baseEvent);
+      expect(res.status).toBe(409);
+      expect(res.body.message).toBeDefined();
+    });
+
+    it('rejects a past dateTime with 400', async () => {
+      const res = await request(app.getHttpServer())
+        .post('/api/events')
+        .set('Authorization', `Bearer ${token('ADMIN', adminId)}`)
+        .send({ ...baseEvent, eventCode: 'PAST-2026-001', dateTime: new Date(Date.now() - 86400000).toISOString() });
+      expect(res.status).toBe(400);
+      expect(res.body.message).toBeDefined();
+    });
+
+    it('rejects missing required fields with 400', async () => {
+      const { eventCode, ...incomplete } = baseEvent;
+      const res = await request(app.getHttpServer())
+        .post('/api/events')
+        .set('Authorization', `Bearer ${token('ADMIN', adminId)}`)
+        .send(incomplete);
+      expect(res.status).toBe(400);
+    });
+
+    it('rejects negative seatsAvailable with 400', async () => {
+      const res = await request(app.getHttpServer())
+        .post('/api/events')
+        .set('Authorization', `Bearer ${token('ADMIN', adminId)}`)
+        .send({ ...baseEvent, eventCode: 'BAD-SEATS-001', seatsAvailable: -1 });
+      expect(res.status).toBe(400);
+    });
+
+    it('rejects a price with more than 2 decimals with 400', async () => {
+      const res = await request(app.getHttpServer())
+        .post('/api/events')
+        .set('Authorization', `Bearer ${token('ADMIN', adminId)}`)
+        .send({ ...baseEvent, eventCode: 'BAD-PRICE-001', price: 12.995 });
+      expect(res.status).toBe(400);
+    });
+
+    it('rejects a negative price with 400', async () => {
+      const res = await request(app.getHttpServer())
+        .post('/api/events')
+        .set('Authorization', `Bearer ${token('ADMIN', adminId)}`)
+        .send({ ...baseEvent, eventCode: 'BAD-PRICE-002', price: -10 });
+      expect(res.status).toBe(400);
+    });
+
+    it('rejects a whitespace-only eventCode with 400', async () => {
+      const res = await request(app.getHttpServer())
+        .post('/api/events')
+        .set('Authorization', `Bearer ${token('ADMIN', adminId)}`)
+        .send({ ...baseEvent, eventCode: '   ' });
+      expect(res.status).toBe(400);
+    });
+  });
 });
