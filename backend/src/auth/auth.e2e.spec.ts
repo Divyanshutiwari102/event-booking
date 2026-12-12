@@ -56,17 +56,40 @@ describe('Auth (e2e)', () => {
     await app.close();
   });
 
+  const baseUser = {
+    name: 'Alice',
+    email: 'alice@example.com',
+    password: 'password123',
+  };
+
+  async function register(body: any) {
+    return request(app.getHttpServer()).post('/api/auth/register').send(body);
+  }
+
   describe('POST /api/auth/register', () => {
     it('rejects a "role" field with 400 (role is never accepted)', async () => {
-      const res = await request(app.getHttpServer())
-        .post('/api/auth/register')
-        .send({
-          name: 'Alice',
-          email: 'alice@example.com',
-          password: 'password123',
-          role: 'ADMIN',
-        });
+      const res = await register({ ...baseUser, role: 'ADMIN' });
       expect(res.status).toBe(400);
+    });
+
+    it('registers a new user as USER, returns profile without the hash', async () => {
+      const res = await register(baseUser);
+      expect(res.status).toBe(201);
+      expect(res.body).toMatchObject({
+        email: baseUser.email,
+        name: baseUser.name,
+        role: 'USER',
+      });
+      expect(res.body.id).toBeDefined();
+      expect(res.body.password).toBeUndefined();
+      expect(res.body.hash).toBeUndefined();
+    });
+
+    it('rejects a duplicate email with 409', async () => {
+      await register(baseUser);
+      const res = await register(baseUser);
+      expect(res.status).toBe(409);
+      expect(res.body.message).toBeDefined();
     });
   });
 });
