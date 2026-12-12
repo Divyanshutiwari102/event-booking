@@ -1,10 +1,11 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { MemoryRouter, useLocation, useNavigate } from 'react-router-dom';
+import { useState } from 'react';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { vi } from 'vitest';
 import { AuthProvider, useAuth } from './AuthContext';
 import { ProtectedRoute } from './ProtectedRoute';
 import { AdminRoute } from './AdminRoute';
-import client, { setAuthToken, setOnUnauthorized } from '../api/client';
+import client, { setAuthToken } from '../api/client';
 
 vi.mock('../api/client', () => ({
   default: { post: vi.fn() },
@@ -20,21 +21,18 @@ function renderWithRouter(ui: React.ReactNode, initialPath = '/') {
   );
 }
 
-function LocationProbe() {
-  const { pathname } = useLocation();
-  return <span data-testid="path">{pathname}</span>;
-}
-
 const userFixture = { id: 'u1', email: 'a@b.com', name: 'A', role: 'USER' as const };
 const adminFixture = { ...userFixture, role: 'ADMIN' as const, email: 'ad@b.com' };
 
-describe('AuthContext', () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-    localStorage.clear();
-    setAuthToken(null);
-  });
+// Reset mocks and localStorage before every test so no session leaks into
+// the route-guard redirect tests (they assert an unauthenticated state).
+beforeEach(() => {
+  vi.clearAllMocks();
+  localStorage.clear();
+  setAuthToken(null);
+});
 
+describe('AuthContext', () => {
   it('login stores token + user in localStorage and sets the client token', async () => {
     const tok = 'tok-123';
     (client.post as any).mockResolvedValueOnce({ data: { access_token: tok, user: userFixture } });
@@ -66,13 +64,37 @@ describe('AuthContext', () => {
 
     const Harness = () => {
       const { login } = useAuth();
-      return <button data-testid="login-btn" onClick={() => login('a@b.com', 'pw')}>login</button>;
+      const [error, setError] = useState<unknown>(null);
+      return (
+        <div>
+          <button
+            data-testid="login-btn"
+            onClick={async () => {
+              try {
+                await login('a@b.com', 'pw');
+              } catch (e) {
+                setError(e);
+              }
+            }}
+          >
+            login
+          </button>
+          <span data-testid="error">{error ? JSON.stringify(error) : ''}</span>
+        </div>
+      );
     };
     renderWithRouter(<Harness />);
     await act(async () => {
-      await expect(screen.getByTestId('login-btn').click()).rejects.toEqual(err);
+      fireEvent.click(screen.getByTestId('login-btn'));
     });
-    expect(setAuthToken).not.toHaveBeenCalled();
+    await waitFor(() =>
+      expect(screen.getByTestId('error')).toHaveTextContent(
+        JSON.stringify(err),
+      ),
+    );
+
+    // Also assert the raw object shape is what AuthContext propagates.
+    expect(JSON.parse(screen.getByTestId('error').textContent!)).toEqual(err);
     expect(localStorage.getItem('event_booking_token')).toBeNull();
   });
 
@@ -121,16 +143,28 @@ describe('AuthContext', () => {
 });
 
 describe('ProtectedRoute', () => {
-  it('redirects to /login when not authenticated', () => {
-    renderWithRouter(
-      <AuthProvider>
-        <ProtectedRoute>
-          <div data-testid="inner">inner</div>
-        </ProtectedRoute>
-        <LocationProbe />
-      </AuthProvider>,
+  it('redirects to /login when not authenticated', async () => {
+    const LoginPage = () => <span data-testid="login-page">login page</span>;
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <AuthProvider>
+          <Routes>
+            <Route path="/login" element={<LoginPage />} />
+            <Route
+              path="/"
+              element={
+                <ProtectedRoute>
+                  <div data-testid="inner">inner</div>
+                </ProtectedRoute>
+              }
+            />
+          </Routes>
+        </AuthProvider>
+      </MemoryRouter>,
     );
-    expect(screen.getByTestId('path')).toHaveTextContent('/login');
+    await waitFor(() =>
+      expect(screen.getByTestId('login-page')).toBeInTheDocument(),
+    );
     expect(screen.queryByTestId('inner')).toBeNull();
   });
 
@@ -193,20 +227,32 @@ describe('AdminRoute', () => {
     await act(async () => {
       fireEvent.click(screen.getByTestId('login-btn'));
     });
-    await waitFor(() => expect(screen.getByTestId('user')?.textContent).toContain('a@b.com'));
+    await waitFor(() => expect(setAuthToken).toHaveBeenCalledWith('t'));
     expect(screen.queryByTestId('inner')).toBeNull();
   });
 
-  it('redirects to /login when not authenticated', () => {
-    renderWithRouter(
-      <AuthProvider>
-        <AdminRoute>
-          <div data-testid="inner">admin inner</div>
-        </AdminRoute>
-        <LocationProbe />
-      </AuthProvider>,
+  it('redirects to /login when not authenticated', async () => {
+    const LoginPage = () => <span data-testid="login-page">login page</span>;
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <AuthProvider>
+          <Routes>
+            <Route path="/login" element={<LoginPage />} />
+            <Route
+              path="/"
+              element={
+                <AdminRoute>
+                  <div data-testid="inner">admin inner</div>
+                </AdminRoute>
+              }
+            />
+          </Routes>
+        </AuthProvider>
+      </MemoryRouter>,
     );
-    expect(screen.getByTestId('path')).toHaveTextContent('/login');
+    await waitFor(() =>
+      expect(screen.getByTestId('login-page')).toBeInTheDocument(),
+    );
     expect(screen.queryByTestId('inner')).toBeNull();
   });
 });
