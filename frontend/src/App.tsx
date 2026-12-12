@@ -2,6 +2,7 @@ import { Routes, Route } from 'react-router-dom';
 import { ProtectedRoute } from './auth/ProtectedRoute';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
+import { EventsPage } from './pages/EventsPage';
 
 /**
  * Application routes.
@@ -18,12 +19,7 @@ export default function App() {
         path="/"
         element={
           <ProtectedRoute>
-            <div className="min-h-screen p-4 text-center">
-              <h1 className="text-2xl font-bold text-slate-900">Event Booking</h1>
-              <p className="text-slate-600 mt-2">
-                Welcome — event dashboard coming soon.
-              </p>
-            </div>
+            <EventsPage />
           </ProtectedRoute>
         }
       />

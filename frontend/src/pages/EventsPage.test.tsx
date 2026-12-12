@@ -6,7 +6,9 @@ import { AuthProvider } from '../auth/AuthContext';
 import client, { setAuthToken } from '../api/client';
 
 vi.mock('../api/client', () => ({
-  default: { get: vi.fn(), post: vi.fn(), setAuthToken: vi.fn(), setOnUnauthorized: vi.fn() },
+  default: { get: vi.fn(), post: vi.fn() },
+  setAuthToken: vi.fn(),
+  setOnUnauthorized: vi.fn(),
 }));
 
 const userFixture = { id: 'u1', email: 'a@b.com', name: 'A', role: 'USER' as const };
@@ -60,7 +62,7 @@ describe('EventsPage', () => {
       ],
     });
 
-    renderWithRouter(null);
+    renderWithRouter();
 
     await waitFor(() => expect(screen.getByTestId('event-card-e1')).toBeInTheDocument());
 
@@ -80,7 +82,7 @@ describe('EventsPage', () => {
 
   it('shows an empty state when there are no events', async () => {
     (client.get as any).mockResolvedValueOnce({ data: [] });
-    renderWithRouter(null);
+    renderWithRouter();
     await waitFor(() => expect(screen.getByTestId('events-empty')).toBeInTheDocument());
   });
 
@@ -88,7 +90,7 @@ describe('EventsPage', () => {
     (client.get as any).mockResolvedValueOnce({ data: [eventFixture()] });
     (client.post as any).mockResolvedValueOnce({ data: { id: 'b1' } });
 
-    renderWithRouter(null);
+    renderWithRouter();
     await waitFor(() => expect(screen.getByTestId('event-card-e1')).toBeInTheDocument());
 
     await act(async () => {
@@ -110,7 +112,7 @@ describe('EventsPage', () => {
     (client.get as any).mockResolvedValueOnce({ data: [eventFixture()] });
     (client.post as any).mockRejectedValueOnce(err);
 
-    renderWithRouter(null);
+    renderWithRouter();
     await waitFor(() => expect(screen.getByTestId('event-card-e1')).toBeInTheDocument());
 
     await act(async () => {
