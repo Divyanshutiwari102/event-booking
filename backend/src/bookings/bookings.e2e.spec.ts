@@ -283,4 +283,182 @@ describe('Bookings (e2e)', () => {
       expect(event!.seatsAvailable).toBe(99);
     });
   });
+
+  describe('GET /api/bookings/me', () => {
+    it('requires a bearer token -> 401', async () => {
+      const created = await postAsAdmin(baseEvent);
+      const res = await request(app.getHttpServer()).get('/api/bookings/me');
+      expect(res.status).toBe(401);
+    });
+
+    it('returns the callers bookings newest first with event details, rupee prices and a cancellable flag -> 200', async () => {
+      const future = await postAsAdmin({ ...baseEvent, eventCode: 'ME-FUTURE-001' });
+      const { price: _price, ...pastEventData } = baseEvent;
+      const past = await prisma.event.create({
+        data: { ...pastEventData, eventCode: 'ME-PAST-001', dateTime: new Date(Date.now() - 86400000), pricePaise: 12000 },
+      });
+
+      const older = await prisma.booking.create({
+        data: { userId, eventId: future.body.id, tickets: 2, unitPricePaise: 150000, totalPricePaise: 300000, status: 'CONFIRMED' },
+        select: { id: true },
+      });
+      await new Promise((r) => setTimeout(r, 30));
+      const newer = await prisma.booking.create({
+        data: { userId, eventId: past.id, tickets: 1, unitPricePaise: 120000, totalPricePaise: 120000, status: 'CONFIRMED' },
+        select: { id: true },
+      });
+
+      // Another users booking must not leak into the callers list.
+      await prisma.booking.create({
+        data: { userId: adminId, eventId: future.body.id, tickets: 1, unitPricePaise: 150000, totalPricePaise: 150000, status: 'CONFIRMED' },
+      });
+
+      const res = await request(app.getHttpServer())
+        .get('/api/bookings/me')
+        .set('Authorization', `Bearer ${token('USER', userId)}`);
+      expect(res.status).toBe(200);
+      expect(res.body).toHaveLength(2);
+      expect(res.body[0].id).toBe(newer.id);
+      expect(res.body[1].id).toBe(older.id);
+
+      // Newest first: bookedAt descending.
+      const bookedAt = res.body.map((b: any) => new Date(b.bookedAt).getTime());
+      for (let i = 1; i < bookedAt.length; i++) {
+        expect(bookedAt[i]).toBeLessThanOrEqual(bookedAt[i - 1]);
+      }
+
+      for (const b of res.body) {
+        expect(b.userId).toBeUndefined();
+        expect(b.event).toMatchObject({
+          id: expect.any(String),
+          eventCode: expect.any(String),
+          name: expect.any(String),
+          venue: expect.any(String),
+          category: expect.any(String),
+          dateTime: expect.any(String),
+          price: expect.any(Number),
+        });
+        expect(typeof b.cancellable).toBe('boolean');
+      }
+
+      // Past-event booking is not cancellable; future-event one is.
+      expect(res.body[0].cancellable).toBe(false);
+      expect(res.body[1].cancellable).toBe(true);
+
+      // Prices converted from paise to rupees.
+      expect(res.body[0].unitPrice).toBe(1200);
+      expect(res.body[0].totalPrice).toBe(1200);
+      expect(res.body[1].unitPrice).toBe(1500);
+      expect(res.body[1].totalPrice).toBe(3000);
+    });
+  });
+
+  describe('POST /api/bookings/:id/cancel', () => {
+    it('requires a bearer token -> 401', async () => {
+      const created = await postAsAdmin(baseEvent);
+      const booked = await request(app.getHttpServer())
+        .post(`/api/events/${created.body.id}/book`)
+        .set('Authorization', `Bearer ${token('USER', userId)}`)
+        .send({ tickets: 1 });
+      const res = await request(app.getHttpServer()).post(`/api/bookings/${booked.body.id}/cancel`);
+      expect(res.status).toBe(401);
+    });
+
+    it('cancels an owned booking and restores the seats atomically -> 200', async () => {
+      const created = await postAsAdmin({ ...baseEvent, eventCode: 'CANCEL-OK-001', seatsAvailable: 3 });
+      const eventId = created.body.id;
+
+      const booked = await request(app.getHttpServer())
+        .post(`/api/events/${eventId}/book`)
+        .set('Authorization', `Bearer ${token('USER', userId)}`)
+        .send({ tickets: 2 });
+      expect(booked.status).toBe(201);
+
+      const res = await request(app.getHttpServer())
+        .post(`/api/bookings/${booked.body.id}/cancel`)
+        .set('Authorization', `Bearer ${token('USER', userId)}`);
+      expect(res.status).toBe(200);
+      expect(res.body.id).toBe(booked.body.id);
+      expect(res.body.eventId).toBe(eventId);
+      expect(res.body.tickets).toBe(2);
+      expect(res.body.status).toBe('CANCELLED');
+
+      const event = await prisma.event.findUnique({ where: { id: eventId } });
+      expect(event!.seatsAvailable).toBe(3); // both seats restored
+      const booking = await prisma.booking.findUnique({ where: { id: booked.body.id } });
+      expect(booking!.status).toBe('CANCELLED');
+    });
+
+    it('rejects cancelling someone elses booking with 403', async () => {
+      const created = await postAsAdmin({ ...baseEvent, eventCode: 'CANCEL-403-001' });
+      const booked = await prisma.booking.create({
+        data: {
+          userId: adminId,
+          eventId: created.body.id,
+          tickets: 1,
+          unitPricePaise: 150000,
+          totalPricePaise: 150000,
+          status: 'CONFIRMED',
+        },
+        select: { id: true },
+      });
+
+      const res = await request(app.getHttpServer())
+        .post(`/api/bookings/${booked.id}/cancel`)
+        .set('Authorization', `Bearer ${token('USER', userId)}`);
+      expect(res.status).toBe(403);
+      expect(res.body.message).toBeDefined();
+    });
+
+    it('cannot cancel twice -> second cancel returns 409', async () => {
+      const created = await postAsAdmin({ ...baseEvent, eventCode: 'CANCEL-409-001', seatsAvailable: 3 });
+      const booked = await request(app.getHttpServer())
+        .post(`/api/events/${created.body.id}/book`)
+        .set('Authorization', `Bearer ${token('USER', userId)}`)
+        .send({ tickets: 1 });
+      expect(booked.status).toBe(201);
+
+      const first = await request(app.getHttpServer())
+        .post(`/api/bookings/${booked.body.id}/cancel`)
+        .set('Authorization', `Bearer ${token('USER', userId)}`);
+      expect(first.status).toBe(200);
+
+      const second = await request(app.getHttpServer())
+        .post(`/api/bookings/${booked.body.id}/cancel`)
+        .set('Authorization', `Bearer ${token('USER', userId)}`);
+      expect(second.status).toBe(409);
+      expect(second.body.message).toBeDefined();
+
+      // Seats restored exactly once.
+      const event = await prisma.event.findUnique({ where: { id: created.body.id } });
+      expect(event!.seatsAvailable).toBe(3);
+    });
+
+    it('rejects cancelling a past-event booking with 400', async () => {
+      const { price: _price, ...eventData } = baseEvent;
+      const event = await prisma.event.create({
+        data: { ...eventData, eventCode: 'CANCEL-400-001', dateTime: new Date(Date.now() - 86400000), pricePaise: 10000 },
+      });
+      const booked = await prisma.booking.create({
+        data: { userId, eventId: event.id, tickets: 1, unitPricePaise: 100000, totalPricePaise: 100000, status: 'CONFIRMED' },
+        select: { id: true },
+      });
+
+      const res = await request(app.getHttpServer())
+        .post(`/api/bookings/${booked.id}/cancel`)
+        .set('Authorization', `Bearer ${token('USER', userId)}`);
+      expect(res.status).toBe(400);
+      expect(res.body.message).toBeDefined();
+    });
+
+    it.each([
+      { id: 'not-a-uuid', status: 400 },
+      { id: '00000000-0000-0000-0000-000000000000', status: 404 },
+    ])('rejects $id booking id with $status', async ({ id, status }) => {
+      const res = await request(app.getHttpServer())
+        .post(`/api/bookings/${id}/cancel`)
+        .set('Authorization', `Bearer ${token('USER', userId)}`);
+      expect(res.status).toBe(status);
+    });
+  });
 });

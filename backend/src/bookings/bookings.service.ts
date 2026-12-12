@@ -1,6 +1,7 @@
 import {
   BadRequestException,
   ConflictException,
+  ForbiddenException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -84,6 +85,69 @@ export class BookingsService {
 
       return this.present(booking, event);
     });
+  }
+
+  async findMyBookings(userId: string) {
+    const now = this.clock.now();
+    const bookings = await this.prisma.booking.findMany({
+      where: { userId },
+      include: { event: true },
+      orderBy: { bookedAt: 'desc' },
+    });
+    return bookings.map((b) => this.presentBookingWithEvent(b, b.event, now));
+  }
+
+  async cancel(bookingId: string, userId: string) {
+    const now = this.clock.now();
+    return this.prisma.$transaction(async (tx) => {
+      const booking = await tx.booking.findUnique({ where: { id: bookingId } });
+      if (!booking) {
+        throw new NotFoundException('Booking not found');
+      }
+      if (booking.userId !== userId) {
+        throw new ForbiddenException('You can only cancel your own bookings.');
+      }
+      if (booking.status === 'CANCELLED') {
+        throw new ConflictException('This booking has already been cancelled.');
+      }
+      const event = await tx.event.findUnique({ where: { id: booking.eventId } });
+      if (!event) {
+        throw new NotFoundException('Event not found');
+      }
+      if (event.dateTime.getTime() <= now.getTime()) {
+        throw new BadRequestException('Cancellations are closed: this event has already started.');
+      }
+      // Atomic: restore the seats in the same transaction that flips the status.
+      await tx.event.updateMany({
+        where: { id: booking.eventId },
+        data: { seatsAvailable: { increment: booking.tickets } },
+      });
+      const cancelled = await tx.booking.update({
+        where: { id: bookingId },
+        data: { status: 'CANCELLED' },
+      });
+      return this.presentBooking(cancelled, event);
+    });
+  }
+
+  private presentBooking(booking: { id: string; eventId: string; tickets: number; unitPricePaise: number; totalPricePaise: number; bookedAt: Date; status: string }, event: { pricePaise: number }) {
+    return {
+      id: booking.id,
+      eventId: booking.eventId,
+      tickets: booking.tickets,
+      unitPrice: Number((booking.unitPricePaise / 100).toFixed(2)),
+      totalPrice: Number((booking.totalPricePaise / 100).toFixed(2)),
+      bookedAt: booking.bookedAt,
+      status: booking.status,
+    };
+  }
+
+  private presentBookingWithEvent(booking: { id: string; eventId: string; tickets: number; unitPricePaise: number; totalPricePaise: number; bookedAt: Date; status: string }, event: { id: string; eventCode: string; name: string; venue: string; category: string; dateTime: Date; pricePaise: number }, now: Date) {
+    return {
+      ...this.presentBooking(booking, event),
+      event: this.presentEvent(event),
+      cancellable: booking.status !== 'CANCELLED' && event.dateTime.getTime() > now.getTime(),
+    };
   }
 
   private presentEvent(event: {
