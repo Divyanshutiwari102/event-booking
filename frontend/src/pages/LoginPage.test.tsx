@@ -11,7 +11,7 @@ vi.mock('../api/client', () => ({
   setOnUnauthorized: vi.fn(),
 }));
 
-function renderWithRouter(ui: React.ReactNode, initialPath = '/login') {
+function renderWithRouter(initialPath = '/login') {
   return render(
     <MemoryRouter initialEntries={[initialPath]}>
       <AuthProvider>
@@ -39,7 +39,7 @@ describe('LoginPage', () => {
       data: { access_token: 'tok-123', user: userFixture },
     });
 
-    renderWithRouter(<LoginPage />);
+    renderWithRouter();
     await act(async () => {
       fireEvent.change(screen.getByTestId('login-email'), {
         target: { value: 'a@b.com' },
@@ -68,7 +68,7 @@ describe('LoginPage', () => {
     };
     (client.post as any).mockRejectedValueOnce(err);
 
-    renderWithRouter(<LoginPage />);
+    renderWithRouter();
     await act(async () => {
       fireEvent.change(screen.getByTestId('login-email'), {
         target: { value: 'a@b.com' },

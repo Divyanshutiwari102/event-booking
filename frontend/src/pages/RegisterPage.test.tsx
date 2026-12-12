@@ -11,7 +11,7 @@ vi.mock('../api/client', () => ({
   setOnUnauthorized: vi.fn(),
 }));
 
-function renderWithRouter(ui: React.ReactNode, initialPath = '/register') {
+function renderWithRouter(initialPath = '/register') {
   return render(
     <MemoryRouter initialEntries={[initialPath]}>
       <AuthProvider>
@@ -37,7 +37,7 @@ describe('RegisterPage', () => {
       data: { id: 'u2', email: 'ada@b.com', name: 'Ada', role: 'USER' },
     });
 
-    renderWithRouter(<RegisterPage />);
+    renderWithRouter();
     await act(async () => {
       fireEvent.change(screen.getByTestId('register-name'), {
         target: { value: 'Ada' },
@@ -58,7 +58,13 @@ describe('RegisterPage', () => {
       email: 'ada@b.com',
       password: 'secret1234',
     });
-    expect(setAuthToken).not.toHaveBeenCalled();
+    // register never stores a token: only the session-restore null(s) ran
+    // (StrictMode double-mounts in tests, so the count is not fixed).
+    expect(localStorage.getItem('event_booking_token')).toBeNull();
+    expect(setAuthToken).toHaveBeenLastCalledWith(null);
+    expect(
+      (setAuthToken as any).mock.calls.filter((args: unknown[]) => args[0] !== null),
+    ).toEqual([]);
   });
 
   it('shows the backend error message and stays on /register when registration fails', async () => {
@@ -69,7 +75,7 @@ describe('RegisterPage', () => {
     };
     (client.post as any).mockRejectedValueOnce(err);
 
-    renderWithRouter(<RegisterPage />);
+    renderWithRouter();
     await act(async () => {
       fireEvent.change(screen.getByTestId('register-name'), {
         target: { value: 'Ada' },
