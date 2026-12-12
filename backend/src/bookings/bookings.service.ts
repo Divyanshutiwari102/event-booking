@@ -19,6 +19,25 @@ import { BookEventDto } from './dto/book-event.dto';
 export class BookingsService {
   constructor(private readonly prisma: PrismaService, private readonly clock: ClockService) {}
 
+  async addSeats(eventId: string, seats: number) {
+    // Atomic increment: a single SQL update, no read-then-write.
+    const result = await this.prisma.event.updateMany({
+      where: { id: eventId },
+      data: { seatsAvailable: { increment: seats } },
+    });
+
+    if (result.count === 0) {
+      throw new NotFoundException('Event not found');
+    }
+
+    const event = await this.prisma.event.findUnique({ where: { id: eventId } });
+    if (!event) {
+      throw new NotFoundException('Event not found');
+    }
+
+    return this.presentEvent(event);
+  }
+
   async book(dto: BookEventDto, eventId: string, userId: string) {
     const now = this.clock.now();
     const tickets = dto.tickets;
@@ -65,6 +84,28 @@ export class BookingsService {
 
       return this.present(booking, event);
     });
+  }
+
+  private presentEvent(event: {
+    id: string;
+    eventCode: string;
+    name: string;
+    venue: string;
+    category: string;
+    dateTime: Date;
+    pricePaise: number;
+    seatsAvailable: number;
+  }) {
+    return {
+      id: event.id,
+      eventCode: event.eventCode,
+      name: event.name,
+      venue: event.venue,
+      category: event.category,
+      dateTime: event.dateTime,
+      price: Number((event.pricePaise / 100).toFixed(2)),
+      seatsAvailable: event.seatsAvailable,
+    };
   }
 
   private present(booking: { id: string; eventId: string; tickets: number; unitPricePaise: number; totalPricePaise: number; bookedAt: Date; status: string }, event: { pricePaise: number }) {

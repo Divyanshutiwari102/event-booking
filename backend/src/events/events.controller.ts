@@ -22,6 +22,7 @@ import { CreateEventDto } from './dto/create-event.dto';
 import { UpdateEventDto } from './dto/update-event.dto';
 import { SearchEventsDto } from './dto/search-event.dto';
 import { BookEventDto } from '../bookings/dto/book-event.dto';
+import { AddSeatsDto } from '../bookings/dto/add-seats.dto';
 
 /**
  * Events routes. All routes require a JWT; mutations are ADMIN only
@@ -49,6 +50,13 @@ export class EventsController {
   @HttpCode(HttpStatus.CREATED)
   book(@Param('id', ParseUUIDPipe) id: string, @Body() dto: BookEventDto, @CurrentUser() userId: string) {
     return this.bookingsService.book(dto, id, userId);
+  }
+
+  @Post(':id/add-seats')
+  @Roles('ADMIN')
+  @HttpCode(HttpStatus.OK)
+  addSeats(@Param('id', ParseUUIDPipe) id: string, @Body() dto: AddSeatsDto) {
+    return this.bookingsService.addSeats(id, dto.seats);
   }
 
   @Get()
