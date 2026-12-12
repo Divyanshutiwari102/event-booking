@@ -56,6 +56,26 @@ async function main() {
         seatsAvailable: 500,
         createdById: admin.id,
       },
+      {
+        eventCode: 'THEATRE-2026-004',
+        name: 'Romeo and Juliet',
+        venue: 'City Playhouse',
+        category: 'theatre',
+        dateTime: future(20),
+        pricePaise: 60000, // ₹600.00
+        seatsAvailable: 8, // few seats
+        createdById: admin.id,
+      },
+      {
+        eventCode: 'COMEDY-2026-005',
+        name: 'Stand-up Night',
+        venue: 'Laugh Factory',
+        category: 'comedy',
+        dateTime: future(15),
+        pricePaise: 40000, // ₹400.00
+        seatsAvailable: 120,
+        createdById: admin.id,
+      },
     ],
     skipDuplicates: true,
   });
