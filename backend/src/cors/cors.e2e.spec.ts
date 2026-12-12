@@ -14,6 +14,12 @@ process.env.DATABASE_URL =
 const UI_ORIGIN = 'http://localhost:5173';
 const UNKNOWN_ORIGIN = 'http://evil.example.com';
 
+async function truncateTables(prisma: PrismaService) {
+  await prisma.$executeRawUnsafe(
+    'TRUNCATE TABLE "User" RESTART IDENTITY CASCADE;',
+  );
+}
+
 async function initApp(corsOrigins?: string) {
   const previous = process.env.CORS_ORIGINS;
   if (corsOrigins === undefined) {
@@ -54,6 +60,10 @@ describe('CORS (e2e)', () => {
       token = (await app.get(JwtService).sign({ sub: user.id, email: 'user@cors.test', role: 'USER' }));
     });
 
+    afterEach(async () => {
+      await truncateTables(app.get(PrismaService));
+    });
+
     afterAll(async () => {
       restore();
       await app.close();
@@ -92,6 +102,10 @@ describe('CORS (e2e)', () => {
         select: { id: true },
       });
       token = (await app.get(JwtService).sign({ sub: user.id, email: 'user@cors2.test', role: 'USER' }));
+    });
+
+    afterEach(async () => {
+      await truncateTables(app.get(PrismaService));
     });
 
     afterAll(async () => {
