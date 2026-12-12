@@ -1,4 +1,9 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  BadRequestException,
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { PrismaService } from '../common/prisma/prisma.service';
 import { ClockService } from '../common/clock/clock.service';
 import { BookEventDto } from './dto/book-event.dto';
@@ -30,7 +35,16 @@ export class BookingsService {
       });
 
       if (result.count === 0) {
-        throw new NotFoundException('Event not found');
+        // No seat was decremented: work out why without any read-then-write
+        // on the seating decision itself.
+        const event = await tx.event.findUnique({ where: { id: eventId } });
+        if (!event) {
+          throw new NotFoundException('Event not found');
+        }
+        if (event.dateTime.getTime() <= now.getTime()) {
+          throw new BadRequestException('Bookings are closed: this event has already started.');
+        }
+        throw new ConflictException(`Not enough seats available: only ${event.seatsAvailable} seat(s) left.`);
       }
 
       const event = await tx.event.findUnique({ where: { id: eventId } });
