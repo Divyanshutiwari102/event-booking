@@ -1,0 +1,64 @@
+name: Test
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:15
+        env:
+          POSTGRES_USER: eventuser
+          POSTGRES_PASSWORD: eventpass
+          POSTGRES_DB: eventdb
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U eventuser -d eventdb"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgresql://eventuser:eventpass@localhost:5432/eventdb?schema=public
+      JWT_SECRET: test-secret-do-not-use-in-production
+      ADMIN_EMAIL: admin@example.com
+      ADMIN_PASSWORD: ${{ secrets.ADMIN_PASSWORD || 'AdminPass123' }}
+      BCRYPT_SALT_ROUNDS: "10"
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install backend dependencies
+        run: npm ci
+        working-directory: backend
+
+      - name: Install frontend dependencies
+        run: npm ci
+        working-directory: frontend
+
+      - name: Prisma migrate
+        run: npx prisma migrate deploy
+        working-directory: backend
+        env:
+          DATABASE_URL: ${{ env.DATABASE_URL }}
+
+      - name: Run backend tests with coverage
+        run: npm test -- --coverage
+        working-directory: backend
+        env:
+          DATABASE_URL: ${{ env.DATABASE_URL }}
+          JWT_SECRET: ${{ env.JWT_SECRET }}
+
+      - name: Run frontend tests with coverage
+        run: npx vitest run --coverage
+        working-directory: frontend
