@@ -19,6 +19,7 @@ function renderWithRouter(initialPath = '/login') {
           <Route path="/login" element={<LoginPage />} />
           <Route path="/" element={<div data-testid="home">home</div>} />
           <Route path="/register" element={<div data-testid="register-page">register</div>} />
+          <Route path="/events" element={<div data-testid="page-events">events</div>} />
         </Routes>
       </AuthProvider>
     </MemoryRouter>,
@@ -86,5 +87,28 @@ describe('LoginPage', () => {
     );
     expect(screen.queryByTestId('home')).toBeNull();
     expect(localStorage.getItem('event_booking_token')).toBeNull();
+  });
+
+  it('navigates to the returnTo query param after login when present', async () => {
+    (client.post as any).mockResolvedValueOnce({
+      data: { access_token: 'tok-123', user: userFixture },
+    });
+
+    renderWithRouter('/login?returnTo=/events');
+    await act(async () => {
+      fireEvent.change(screen.getByTestId('login-email'), {
+        target: { value: 'a@b.com' },
+      });
+      fireEvent.change(screen.getByTestId('login-password'), {
+        target: { value: 'correct1234' },
+      });
+      fireEvent.click(screen.getByTestId('login-submit'));
+    });
+
+    await waitFor(() => expect(screen.getByTestId('page-events')).toBeInTheDocument());
+    expect(client.post).toHaveBeenCalledWith('/auth/login', {
+      email: 'a@b.com',
+      password: 'correct1234',
+    });
   });
 });
