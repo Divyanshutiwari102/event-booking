@@ -4,9 +4,12 @@ import { GuardController } from './guard.controller';
 
 @Module({
   imports: [
-    JwtModule.register({
-      secret: process.env.JWT_SECRET ?? 'test-secret',
-      signOptions: { expiresIn: '7d' },
+    // Test-only JWT registration (no process.env in module decorators).
+    JwtModule.registerAsync({
+      useFactory: () => ({
+        secret: 'test-secret',
+        signOptions: { expiresIn: '7d' },
+      }),
     }),
   ],
   controllers: [GuardController],
