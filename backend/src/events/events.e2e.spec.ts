@@ -237,4 +237,29 @@ describe('Events (e2e)', () => {
       expect(res.status).toBe(400);
     });
   });
+
+  describe('GET /api/events', () => {
+    async function postAsAdmin(body: any) {
+      return request(app.getHttpServer())
+        .post('/api/events')
+        .set('Authorization', `Bearer ${token('ADMIN', adminId)}`)
+        .send(body);
+    }
+
+    it('returns only upcoming events, ordered by dateTime ascending', async () => {
+      const now = Date.now();
+      await postAsAdmin({ ...baseEvent, eventCode: 'PAST-EVENT-001', dateTime: new Date(now - 86400000).toISOString() });
+      await postAsAdmin({ ...baseEvent, eventCode: 'LATER-EVENT-001', dateTime: new Date(now + 10 * 86400000).toISOString() });
+      await postAsAdmin({ ...baseEvent, eventCode: 'SOON-EVENT-001', dateTime: new Date(now + 2 * 86400000).toISOString() });
+
+      const res = await request(app.getHttpServer())
+        .get('/api/events')
+        .set('Authorization', `Bearer ${token('USER', userId)}`);
+      expect(res.status).toBe(200);
+      expect(res.body.map((e: any) => e.eventCode)).toEqual([
+        'SOON-EVENT-001',
+        'LATER-EVENT-001',
+      ]);
+    });
+  });
 });
