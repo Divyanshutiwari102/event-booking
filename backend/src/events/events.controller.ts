@@ -17,9 +17,11 @@ import { RolesGuard } from '../common/guards/roles.guard';
 import { Roles } from '../common/decorators/roles.decorator';
 import { CurrentUser } from '../common/decorators/current-user.decorator';
 import { EventsService } from './events.service';
+import { BookingsService } from '../bookings/bookings.service';
 import { CreateEventDto } from './dto/create-event.dto';
 import { UpdateEventDto } from './dto/update-event.dto';
 import { SearchEventsDto } from './dto/search-event.dto';
+import { BookEventDto } from '../bookings/dto/book-event.dto';
 
 /**
  * Events routes. All routes require a JWT; mutations are ADMIN only
@@ -29,7 +31,10 @@ import { SearchEventsDto } from './dto/search-event.dto';
 @Controller('events')
 @UseGuards(JwtAuthGuard, RolesGuard)
 export class EventsController {
-  constructor(private readonly eventsService: EventsService) {}
+  constructor(
+    private readonly eventsService: EventsService,
+    private readonly bookingsService: BookingsService,
+  ) {}
 
   @Post()
   @Roles('ADMIN')
@@ -38,6 +43,12 @@ export class EventsController {
     return this.eventsService.create(dto, userId).then((event) =>
       this.present(event),
     );
+  }
+
+  @Post(':id/book')
+  @HttpCode(HttpStatus.CREATED)
+  book(@Param('id', ParseUUIDPipe) id: string, @Body() dto: BookEventDto, @CurrentUser() userId: string) {
+    return this.bookingsService.book(dto, id, userId);
   }
 
   @Get()
