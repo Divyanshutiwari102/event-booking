@@ -8,4 +8,7 @@ module.exports = {
   collectCoverageFrom: ['**/*.(t|j)s'],
   coverageDirectory: '../coverage',
   testEnvironment: 'node',
+  // No tests exist yet (scaffold step). Pass with zero tests instead of
+  // adding fake tests; feature tests arrive in the next TDD step.
+  passWithNoTests: true,
 };

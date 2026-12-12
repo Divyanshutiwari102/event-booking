@@ -23,7 +23,7 @@ REPORT="$ROOT/test-report.txt"
   echo
 
   echo "--- Frontend (React + Vitest + React Testing Library) ---"
-  ( cd "$ROOT/frontend" && npx vitest run --coverage )
+  ( cd "$ROOT/frontend" && npx vitest run --passWithNoTests --coverage )
   echo
 
   echo "Report saved to $REPORT"

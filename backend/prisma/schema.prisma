@@ -14,6 +14,7 @@ model User {
   role      String   @default("USER") // ADMIN | USER (register never accepts a role)
   createdAt DateTime @default(now())
   bookings  Booking[]
+  createdEvents Event[]
 }
 
 model Event {
