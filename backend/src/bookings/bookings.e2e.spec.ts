@@ -461,4 +461,58 @@ describe('Bookings (e2e)', () => {
       expect(res.status).toBe(status);
     });
   });
+
+  describe('concurrency (book)', () => {
+    it('serializes 10 parallel 1-ticket bookings on a 3-seat event -> exactly 3 succeed, 7 x 409, seats reach 0', async () => {
+      const created = await postAsAdmin({ ...baseEvent, eventCode: 'CONC-BOOK-001', seatsAvailable: 3 });
+      const eventId = created.body.id;
+
+      const outcomes = await Promise.all(
+        Array.from({ length: 10 }, () =>
+          request(app.getHttpServer())
+            .post(`/api/events/${eventId}/book`)
+            .set('Authorization', `Bearer ${token('USER', userId)}`)
+            .send({ tickets: 1 })
+            .then((r) => r.status)
+        ),
+      );
+
+      expect(outcomes.filter((s) => s === 201)).toHaveLength(3);
+      expect(outcomes.filter((s) => s === 409)).toHaveLength(7);
+
+      const event = await prisma.event.findUnique({ where: { id: eventId } });
+      expect(event!.seatsAvailable).toBe(0);
+      expect(await prisma.booking.count({ where: { eventId } })).toBe(3);
+    });
+  });
+
+  describe('concurrency (cancel)', () => {
+    it('serializes 5 parallel cancels of one booking -> exactly one 200, rest 409, seats restored once', async () => {
+      const created = await postAsAdmin({ ...baseEvent, eventCode: 'CONC-CANCEL-001', seatsAvailable: 1 });
+      const eventId = created.body.id;
+
+      const booked = await request(app.getHttpServer())
+        .post(`/api/events/${eventId}/book`)
+        .set('Authorization', `Bearer ${token('USER', userId)}`)
+        .send({ tickets: 1 });
+      expect(booked.status).toBe(201);
+      expect((await prisma.event.findUnique({ where: { id: eventId } })!)!.seatsAvailable).toBe(0);
+
+      const outcomes = await Promise.all(
+        Array.from({ length: 5 }, () =>
+          request(app.getHttpServer())
+            .post(`/api/bookings/${booked.body.id}/cancel`)
+            .set('Authorization', `Bearer ${token('USER', userId)}`)
+            .then((r) => r.status)
+        ),
+      );
+
+      expect(outcomes.filter((s) => s === 200)).toHaveLength(1);
+      expect(outcomes.filter((s) => s === 409)).toHaveLength(4);
+
+      const event = await prisma.event.findUnique({ where: { id: eventId } });
+      expect(event!.seatsAvailable).toBe(1); // restored exactly once
+      expect((await prisma.booking.findUnique({ where: { id: booked.body.id } }))!.status).toBe('CANCELLED');
+    });
+  });
 });
