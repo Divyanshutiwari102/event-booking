@@ -160,13 +160,18 @@ describe('Events (e2e)', () => {
       expect(res.body.password).toBeUndefined();
     });
 
-    it('stores price as paise internally (1500 rupees -> 150000 paise)', async () => {
+    it('stores price as paise internally (1500.5 rupees -> 150050 paise)', async () => {
       const res = await request(app.getHttpServer())
         .post('/api/events')
         .set('Authorization', `Bearer ${token('ADMIN', adminId)}`)
         .send({ ...baseEvent, eventCode: 'CONCERT-2026-003', price: 1500.5 });
       expect(res.status).toBe(201);
       expect(res.body.price).toBe(1500.5);
+
+      // Read back from the database: price is stored as integer paise.
+      const stored = await prisma.event.findUnique({ where: { eventCode: 'CONCERT-2026-003' } });
+      expect(stored).not.toBeNull();
+      expect(stored!.pricePaise).toBe(150050);
     });
 
     it('rejects a duplicate eventCode with 409', async () => {
