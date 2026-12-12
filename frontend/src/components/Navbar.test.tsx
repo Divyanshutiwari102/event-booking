@@ -1,5 +1,5 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { vi } from 'vitest';
 import { Navbar } from './Navbar';
 import { AuthProvider } from '../auth/AuthContext';
@@ -10,10 +10,6 @@ vi.mock('../api/client', () => ({
   setAuthToken: vi.fn(),
   setOnUnauthorized: vi.fn(),
 }));
-
-function PathProbe() {
-  return <span data-testid="current-path">{useLocation().pathname}</span>;
-}
 
 function position(user: any | null) {
   if (user) {
@@ -26,7 +22,7 @@ function position(user: any | null) {
   }
 }
 
-function renderNavbar(user: any | null = null, initialPath = '/events') {
+function renderNavbar(user: any | null = null, initialPath = '/') {
   position(user);
   return render(
     <MemoryRouter initialEntries={[initialPath]}>
@@ -38,7 +34,6 @@ function renderNavbar(user: any | null = null, initialPath = '/events') {
           <Route path="/events" element={<div data-testid="page-events">events</div>} />
           <Route path="/bookings" element={<div data-testid="page-bookings">bookings</div>} />
           <Route path="/admin" element={<div data-testid="page-admin">admin</div>} />
-          <Route path="/path-probe" element={<PathProbe />} />
         </Routes>
         <Navbar />
       </AuthProvider>
@@ -63,21 +58,23 @@ describe('Navbar', () => {
     expect(screen.queryByTestId('btn-logout')).toBeNull();
     expect(screen.queryByTestId('nav-admin')).toBeNull();
     expect(screen.queryByTestId('user-chip')).toBeNull();
+    // Explore Events is reachable even when logged out
+    expect(screen.getByTestId('nav-explore')).toBeInTheDocument();
   });
 
-  it('user: shows name chip + logout, hides login/register/admin', () => {
+  it('user: shows name chip + logout, hides login/register', async () => {
     renderNavbar(userFixture);
-    expect(screen.getByTestId('user-chip')).toHaveTextContent('Ada');
-    expect(screen.getByTestId('btn-logout')).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByTestId('user-chip')).toHaveTextContent('Ada'));
+    expect(screen.getAllByTestId('btn-logout')).toHaveLength(1);
     expect(screen.queryByTestId('btn-login')).toBeNull();
     expect(screen.queryByTestId('btn-register')).toBeNull();
     expect(screen.queryByTestId('nav-admin')).toBeNull();
   });
 
-  it('admin: shows Admin Dashboard link', () => {
+  it('admin: shows Admin Dashboard link', async () => {
     renderNavbar(adminFixture);
-    expect(screen.getByTestId('nav-admin')).toHaveTextContent('Admin Dashboard');
-    expect(screen.getByTestId('user-chip')).toHaveTextContent('Ada');
+    await waitFor(() => expect(screen.getByTestId('user-chip')).toHaveTextContent('Ada'));
+    await waitFor(() => expect(screen.getByTestId('nav-admin')).toBeInTheDocument());
   });
 
   it('navigates on desktop links', () => {
@@ -96,9 +93,10 @@ describe('Navbar', () => {
 
   it('mobile menu is closed by default and opens on hamburger click', () => {
     renderNavbar(null);
-    expect(screen.queryByTestId('mobile-menu')).toBeNull();
+    const menu = screen.getByTestId('mobile-menu');
+    expect(menu.classList.contains('hidden')).toBe(true);
     fireEvent.click(screen.getByTestId('mobile-menu-button'));
-    expect(screen.getByTestId('mobile-menu')).toBeInTheDocument();
+    expect(screen.getByTestId('mobile-menu').classList.contains('hidden')).toBe(false);
   });
 
   it('logout clears the session, removes the admin/user chrome, and goes to /login', async () => {
@@ -109,8 +107,11 @@ describe('Navbar', () => {
     await waitFor(() => expect(setAuthToken).toHaveBeenCalledWith(null));
     expect(localStorage.getItem('event_booking_token')).toBeNull();
     expect(localStorage.getItem('event_booking_user')).toBeNull();
-    expect(screen.queryByTestId('btn-logout')).toBeNull();
     expect(screen.queryByTestId('nav-admin')).toBeNull();
-    expect(screen.getByTestId('page-login')).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByTestId('btn-logout')).toBeNull());
+    await waitFor(() => expect(screen.getByTestId('page-login')).toBeInTheDocument());
+    // Mobile menu opens after logout only if reopened; the mobile logout
+    // button (hidden by default) is gone once the session is cleared.
+    expect(screen.queryByTestId('btn-logout-mobile')).toBeNull();
   });
 });

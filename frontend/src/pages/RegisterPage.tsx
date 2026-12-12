@@ -3,9 +3,10 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 
 /**
- * Sign-up page. Posts { name, email, password } to /api/auth/register (role
- * is never accepted — new users are always USER) and redirects to /login on
- * success. Backend failures ({ statusCode, message, error }) are shown inline.
+ * Sign-up page (dark theme). Posts { name, email, password } to
+ * /api/auth/register (role is never accepted — new users are always USER)
+ * and redirects to /login on success. Backend failures
+ * ({ statusCode, message, error }) are shown inline.
  */
 export function RegisterPage() {
   const { register } = useAuth();
@@ -34,39 +35,39 @@ export function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-50 p-4">
+    <div className="min-h-screen flex items-center justify-center bg-evt-bg p-4">
       <form
         data-testid="register-form"
         onSubmit={handleSubmit}
-        className="w-full max-w-md space-y-4 bg-white p-8 rounded-xl shadow-sm border border-slate-200"
+        className="w-full max-w-md space-y-4 bg-slate-800 p-8 rounded-xl shadow-lg border border-evt-border"
       >
-        <h2 className="text-2xl font-bold text-slate-900">Create an account</h2>
+        <h2 className="text-2xl font-bold text-evt-text">Create an account</h2>
 
         <div className="space-y-2">
-          <label className="block text-sm font-medium text-slate-700">Name</label>
+          <label className="block text-xs font-medium text-evt-secondary">Name</label>
           <input
             data-testid="register-name"
             name="name"
             autoComplete="name"
             required
-            className="w-full rounded-md border border-slate-300 px-3 py-2 text-slate-900 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+            className="w-full rounded-md border border-slate-600 bg-slate-900 text-evt-text px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none placeholder-slate-500"
           />
         </div>
 
         <div className="space-y-2">
-          <label className="block text-sm font-medium text-slate-700">Email</label>
+          <label className="block text-xs font-medium text-evt-secondary">Email</label>
           <input
             data-testid="register-email"
             name="email"
             type="email"
             autoComplete="email"
             required
-            className="w-full rounded-md border border-slate-300 px-3 py-2 text-slate-900 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+            className="w-full rounded-md border border-slate-600 bg-slate-900 text-evt-text px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none placeholder-slate-500"
           />
         </div>
 
         <div className="space-y-2">
-          <label className="block text-sm font-medium text-slate-700">Password</label>
+          <label className="block text-xs font-medium text-evt-secondary">Password</label>
           <input
             data-testid="register-password"
             name="password"
@@ -74,12 +75,15 @@ export function RegisterPage() {
             autoComplete="new-password"
             required
             minLength={8}
-            className="w-full rounded-md border border-slate-300 px-3 py-2 text-slate-900 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+            className="w-full rounded-md border border-slate-600 bg-slate-900 text-evt-text px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none placeholder-slate-500"
           />
         </div>
 
         {error && (
-          <p data-testid="register-error" className="text-sm text-red-600 bg-red-50 rounded-md p-3">
+          <p
+            data-testid="register-error"
+            className="text-sm text-red-400 bg-red-900/30 border border-red-900/50 rounded-md p-3"
+          >
             {error}
           </p>
         )}
@@ -88,14 +92,14 @@ export function RegisterPage() {
           data-testid="register-submit"
           type="submit"
           disabled={submitting}
-          className="w-full py-2.5 rounded-md bg-blue-600 text-white font-medium disabled:bg-slate-400 hover:!bg-blue-700"
+          className="w-full py-2.5 rounded-md bg-blue-600 text-white font-medium disabled:bg-slate-700 hover:!bg-blue-700"
         >
           {submitting ? 'Creating account…' : 'Create account'}
         </button>
 
-        <p className="text-sm text-slate-600 text-center">
+        <p className="text-xs text-evt-secondary text-center">
           Already have an account?{' '}
-          <a href="/login" className="text-blue-600 hover:underline">
+          <a href="/login" className="text-blue-400 hover:underline">
             Sign in
           </a>
         </p>
