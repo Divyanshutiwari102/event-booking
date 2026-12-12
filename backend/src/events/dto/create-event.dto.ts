@@ -1,5 +1,6 @@
 import { Transform } from 'class-transformer';
 import { IsInt, IsISO8601, IsNotEmpty, IsNumber, IsString, Min } from 'class-validator';
+import { IsStrictNumber } from '../../common/validation/is-strict-number.decorator';
 
 /**
  * Create event input. `price` is rupees (number, max 2 decimals, >= 0) and is
@@ -27,7 +28,14 @@ export class CreateEventDto {
   @IsISO8601()
   dateTime: string;
 
-  @Transform(({ value }) => Number(value))
+  @Transform(({ value }) => {
+    // Leave null, "" and non-numeric values untouched so IsStrictNumber
+    // rejects them with 400 instead of silently coercing them to 0.
+    if (value === null || value === '' || value === undefined) return value;
+    const n = Number(value);
+    return Number.isFinite(n) ? n : value;
+  })
+  @IsStrictNumber()
   @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0)
   price: number;

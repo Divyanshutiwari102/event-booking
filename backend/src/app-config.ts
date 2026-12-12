@@ -20,10 +20,13 @@ export function configureApp(app: INestApplication): void {
   // instead of silently ignoring them.
   app.useGlobalPipes(
     new ValidationPipe({
+      // transform: true runs explicit @Transform decorators; implicit
+      // conversion (enableImplicitConversion) is deliberately OFF so that
+      // fields like booking "tickets" can reject numeric strings ("2") with
+      // 400 instead of silently coercing them to numbers.
       whitelist: true,
       forbidNonWhitelisted: true,
       transform: true,
-      transformOptions: { enableImplicitConversion: true },
     }),
   );
 
