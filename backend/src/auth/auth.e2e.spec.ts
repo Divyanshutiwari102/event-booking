@@ -1,5 +1,6 @@
 import { INestApplication } from '@nestjs/common';
 import { Test } from '@nestjs/testing';
+import { JwtService } from '@nestjs/jwt';
 import { PrismaService } from '../common/prisma/prisma.service';
 import { AppModule } from '../app.module';
 import { configureApp } from '../app-config';
@@ -33,11 +34,13 @@ async function truncateTables(prisma: PrismaService) {
 describe('Auth (e2e)', () => {
   let app: INestApplication;
   let prisma: PrismaService;
+  let jwt: JwtService;
 
   beforeAll(async () => {
     const { app: testApp, moduleRef } = await createTestApp();
     app = testApp;
     prisma = moduleRef.get(PrismaService);
+    jwt = moduleRef.get(JwtService);
     await app.init();
   });
 
@@ -149,6 +152,50 @@ describe('Auth (e2e)', () => {
       expect(res.status).toBe(200);
       expect(res.body.access_token).toBeDefined();
       expect(res.body.user.email).toBe('alice@example.com');
+    });
+  });
+
+  describe('bearer token for a user that no longer exists', () => {
+    const ghostToken = () => jwt.sign({ sub: 'ghost-user', email: 'ghost@example.com', role: 'USER' });
+
+    it('POST /api/events/:id/book returns 401 instead of a 500 (no P2003 leak)', async () => {
+      const owner = await prisma.user.create({
+        data: { email: 'owner@example.com', name: 'Owner', password: 'x' },
+      });
+      const event = await prisma.event.create({
+        data: {
+          eventCode: 'EVT-9001',
+          name: 'Orphan Booking Event',
+          venue: 'Nowhere',
+          category: 'concert',
+          dateTime: new Date('2030-06-01T19:00:00Z'),
+          pricePaise: 49900,
+          seatsAvailable: 2,
+          createdById: owner.id,
+        },
+      });
+      const res = await base
+        .post(`/api/events/${event.id}/book`)
+        .set('Authorization', `Bearer ${ghostToken()}`)
+        .send({ tickets: 1 });
+      expect(res.status).toBe(401);
+      expect(res.body).toEqual({
+        statusCode: 401,
+        message: 'User not found',
+        error: 'Unauthorized',
+      });
+    });
+
+    it('GET /api/bookings/me returns 401', async () => {
+      const res = await base
+        .get('/api/bookings/me')
+        .set('Authorization', `Bearer ${ghostToken()}`);
+      expect(res.status).toBe(401);
+      expect(res.body).toEqual({
+        statusCode: 401,
+        message: 'User not found',
+        error: 'Unauthorized',
+      });
     });
   });
 });
