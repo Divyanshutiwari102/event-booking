@@ -1,36 +1,66 @@
-# Event Ticket Booking System
+# EVENTIFY: Event Ticket Booking System
 
-## Overview
-Full-stack event ticket booking system. RESTful backend (NestJS + TypeScript + Prisma + PostgreSQL) and a React single-page application (Vite + Tailwind CSS) with Vitest/React Testing Library.
+A full-stack app to browse events, book tickets and manage events as an admin.
 
-Built as a TDD kata (red → green → refactor) with a clear Git commit history.
+**NestJS · TypeScript · Prisma · PostgreSQL · React · Vite · Tailwind CSS**
+
+[Features](#features) · [Screenshots](#screenshots) · [Setup](#setup) · [API](#api) · [Tests](#tests) · [Design decisions](#design-decisions) · [Known gaps](#known-gaps) · [AI usage](#my-ai-usage)
+
+## Features
+
+**User**
+- Register and log in (JWT)
+- Browse upcoming events
+- Search by name, venue, category, date range and price range
+- Book tickets and cancel bookings before the event starts
+
+**Admin**
+- Add, edit and delete events
+- Add seats to an event
+
+**Reliability**
+- Seat changes are atomic, so seats cannot go negative under concurrent requests
+- Built test-first (red, green, refactor)
 
 ## Tech stack
-- **Backend:** NestJS, TypeScript, Prisma ORM, PostgreSQL, JWT auth, class-validator, Jest, Supertest
-- **Frontend:** React, TypeScript, Vite, Tailwind CSS, React Router, Axios, Vitest, React Testing Library
 
-## Design decisions (assessment PDF is the source of truth)
+| Layer | Tools |
+|---|---|
+| Backend | NestJS, TypeScript, Prisma, PostgreSQL, JWT, class-validator |
+| Frontend | React, TypeScript, Vite, Tailwind CSS, React Router, Axios |
+| Testing | Jest, Supertest, Vitest, React Testing Library |
 
-- **Endpoints and error format** follow the PDF exactly: `{ "statusCode": <int>, "message": "<clear message>", "error": "<short code>" }`. Unknown event -> 404; cancelling someone else's booking -> 403; duplicate event code -> 409.
-- **Authentication:** all `/api/events` routes require a JWT (`JwtAuthGuard`); mutations require `ADMIN` (`RolesGuard`) — no token -> 401, USER -> 403. The user id always comes from the JWT, never the request body.
-- **Auth:** emails are normalised (trim + lowercase) on register and login. `register` never accepts a role (a `role` field is rejected with 400 by the whitelisting `ValidationPipe`); an admin is created only by the seed script. Passwords are bcrypt-hashed and never stored in plain text; the JWT payload contains `sub` and `role`.
-- **JWT:** a single global `JwtModule.registerAsync` wired through `ConfigService` (in `AppModule`) so guards work in any feature module without re-importing. `JWT_SECRET` fails fast — the server refuses to start without it.
-- **Money:** stored as integer **paise** internally (`pricePaise`); the API accepts/returns `price` in **rupees** (number, max 2 decimals, >= 0), converted at the boundary.
-- **Events:** `id` (uuid), `eventCode` (trimmed, non-empty, unique), `name`, `venue`, `category`, `dateTime` (ISO 8601), `price` (rupees), `seatsAvailable` (integer >= 0). `eventCode` uniqueness is enforced by the DB unique constraint; `P2002` is detected via `error.code`, not `instanceof`. `dateTime` must be strictly in the future (validated against an injectable `ClockService`), else 400. `category` is a non-empty string and search matches it case-insensitively.
-- **`GET /api/events`:** upcoming events only (`dateTime >= now` by `ClockService`), ordered by `dateTime` ascending.
-- **`GET /api/events/search`** (declared before `/:id`): optional `name` and `venue` (contains, case-insensitive), `category` (exact, case-insensitive), `from` and `to` (ISO dates, inclusive), `minPrice` and `maxPrice` (rupees). Filters combine with AND; invalid values, `from > to`, or `minPrice > maxPrice` -> 400.
-- **`PUT /api/events/:id`:** updates name, venue, category, dateTime, price and eventCode. `seatsAvailable` is not accepted — seats change only through booking, cancelling and add-seats — and sending it returns 400 via `forbidNonWhitelisted`. Non-uuid id -> 400 (`ParseUUIDPipe`); unknown id -> 404; duplicate code -> 409.
-- **`DELETE /api/events/:id`:** -> 204; 409 if the event has any bookings.
-- **Bookings:** `POST /api/events/:id/book` (protected, any role) takes `{ tickets }` — an integer >= 1 — and decrements seats atomically: a single conditional `updateMany` (`seatsAvailable >= tickets` AND `dateTime > now` by `ClockService`) inside one Prisma transaction, never read-then-write. If nothing is decremented, the reason is classified from a follow-up read: unknown event -> 404, event already started -> 400, not enough seats -> 409 (seats left unchanged). The price at booking time is persisted as `unitPricePaise`/`totalPricePaise`; booking status is `CONFIRMED`.
-- `POST /api/events/:id/add-seats` (ADMIN only) takes `{ seats }` — integer 1..100000 — and increments seats atomically via one `updateMany`; unknown event -> 404. Returns the updated event.
-- `GET /api/bookings/me` (protected) returns the caller's bookings newest first (`bookedAt desc`), each with nested event details, prices in rupees, and a `cancellable` flag (`status !== CANCELLED` and `dateTime > now`).
-- `POST /api/bookings/:id/cancel` (protected) is owner only (else 403); rejects past-event bookings with 400 and a second cancel with 409. Atomic: a conditional flip `status CONFIRMED -> CANCELLED` then a seats increment by the booked ticket count, in the same transaction — concurrent cancels restore the seats exactly once.
+## Project structure
 
-## Prerequisites
+```
+backend/     NestJS API and Prisma schema
+frontend/    React single-page app
+docs/        Screenshots
+prompts/     Raw AI session logs
+run-tests.sh Runs both test suites
+```
+
+## Screenshots
+
+| Screen | Desktop (1280px) | Mobile (390px) |
+|---|---|---|
+| Home | <img src="./docs/screenshots/home-desktop.png" width="420" alt="Home desktop"> | <img src="./docs/screenshots/home-mobile.png" width="160" alt="Home mobile"> |
+| Explore | <img src="./docs/screenshots/explore-desktop.png" width="420" alt="Explore desktop"> | <img src="./docs/screenshots/explore-mobile.png" width="160" alt="Explore mobile"> |
+| Event details | <img src="./docs/screenshots/details-desktop.png" width="420" alt="Event details desktop"> | <img src="./docs/screenshots/details-mobile.png" width="160" alt="Event details mobile"> |
+| My Bookings | <img src="./docs/screenshots/bookings-desktop.png" width="420" alt="My Bookings desktop"> | <img src="./docs/screenshots/bookings-mobile.png" width="160" alt="My Bookings mobile"> |
+
+## Setup
+
+### Prerequisites
 - Node.js v24+ and npm
 - Docker + Docker Compose (for PostgreSQL)
 
-## Setup
+
+### Clone
+```bash
+git clone https://github.com/Divyanshutiwari102/event-booking.git
+cd event-booking
+```
 
 ### Backend
 ```bash
@@ -93,31 +123,92 @@ From the repo root:
 This runs the backend (Jest + coverage) and frontend (Vitest + coverage) suites and writes a readable report to `test-report.txt`.
 
 ## API
-Base path: `/api`. All paths and rules follow the assessment PDF exactly (see CLAUDE.md for the endpoint table and error format).
 
-## Test report
-`test-report.txt` (generated by `./run-tests.sh`) contains the combined results of both suites.
+Base path: `/api`
 
-## Screenshots
+| Method | Path | Access | Purpose |
+|---|---|---|---|
+| POST | `/auth/register` | Public | Create a user |
+| POST | `/auth/login` | Public | Get a JWT |
+| GET | `/events` | Logged in | List upcoming events |
+| GET | `/events/search` | Logged in | Search upcoming events |
+| POST | `/events` | Admin | Add an event |
+| PUT | `/events/:id` | Admin | Update an event |
+| DELETE | `/events/:id` | Admin | Delete an event with no bookings |
+| POST | `/events/:id/book` | Logged in | Book tickets |
+| POST | `/events/:id/add-seats` | Admin | Add seats |
+| GET | `/bookings/me` | Logged in | My bookings |
+| POST | `/bookings/:id/cancel` | Owner | Cancel a booking |
 
-Captured against the EVENTIFY dark design at two breakpoints:
+Errors use one format:
 
-| Screen | Desktop (1280px) | Mobile (390px) |
-|--------|------------------|----------------|
-| Home | ![Home desktop](./docs/screenshots/home-desktop.png) | ![Home mobile](./docs/screenshots/home-mobile.png) |
-| Explore | ![Explore desktop](./docs/screenshots/explore-desktop.png) | ![Explore mobile](./docs/screenshots/explore-mobile.png) |
-| Event details | ![Details desktop](./docs/screenshots/details-desktop.png) | ![Details mobile](./docs/screenshots/details-mobile.png) |
-| My Bookings | ![Bookings desktop](./docs/screenshots/bookings-desktop.png) | ![Bookings mobile](./docs/screenshots/bookings-mobile.png) |
-| Admin | ![Admin desktop](./docs/screenshots/admin-desktop.png) | ![Admin mobile](./docs/screenshots/admin-mobile.png) |
+```json
+{ "statusCode": 409, "message": "<clear message>", "error": "<short code>" }
+```
+
+## Tests
+
+| Suite | Result | Line coverage | Branch coverage |
+|---|---|---|---|
+| Backend | 137 / 137 passed | 91.22% | 76.81% |
+| Frontend | 160 / 160 passed | 90.75% | 88.29% |
+
+Full output: [`test-report.txt`](./test-report.txt). To run again, see [Setup](#setup).
+
+## Design decisions
+
+The assessment PDF is the source of truth.
+
+- **Endpoints and error format** follow the PDF exactly: `{ "statusCode": <int>, "message": "<clear message>", "error": "<short code>" }`. Unknown event -> 404; cancelling someone else's booking -> 403; duplicate event code -> 409.
+- **Authentication:** all `/api/events` routes require a JWT (`JwtAuthGuard`); mutations require `ADMIN` (`RolesGuard`) — no token -> 401, USER -> 403. The user id always comes from the JWT, never the request body.
+- **Auth:** emails are normalised (trim + lowercase) on register and login. `register` never accepts a role (a `role` field is rejected with 400 by the whitelisting `ValidationPipe`); an admin is created only by the seed script. Passwords are bcrypt-hashed and never stored in plain text; the JWT payload contains `sub` and `role`.
+- **JWT:** a single global `JwtModule.registerAsync` wired through `ConfigService` (in `AppModule`) so guards work in any feature module without re-importing. `JWT_SECRET` fails fast — the server refuses to start without it.
+- **Money:** stored as integer **paise** internally (`pricePaise`); the API accepts/returns `price` in **rupees** (number, max 2 decimals, >= 0), converted at the boundary.
+- **Events:** `id` (uuid), `eventCode` (trimmed, non-empty, unique), `name`, `venue`, `category`, `dateTime` (ISO 8601), `price` (rupees), `seatsAvailable` (integer >= 0). `eventCode` uniqueness is enforced by the DB unique constraint; `P2002` is detected via `error.code`, not `instanceof`. `dateTime` must be strictly in the future (validated against an injectable `ClockService`), else 400. `category` is a non-empty string and search matches it case-insensitively.
+- **`GET /api/events`:** upcoming events only (`dateTime >= now` by `ClockService`), ordered by `dateTime` ascending.
+- **`GET /api/events/search`** (declared before `/:id`): optional `name` and `venue` (contains, case-insensitive), `category` (exact, case-insensitive), `from` and `to` (ISO dates, inclusive), `minPrice` and `maxPrice` (rupees). Filters combine with AND; invalid values, `from > to`, or `minPrice > maxPrice` -> 400.
+- **`PUT /api/events/:id`:** updates name, venue, category, dateTime, price and eventCode. `seatsAvailable` is not accepted — seats change only through booking, cancelling and add-seats — and sending it returns 400 via `forbidNonWhitelisted`. Non-uuid id -> 400 (`ParseUUIDPipe`); unknown id -> 404; duplicate code -> 409.
+- **`DELETE /api/events/:id`:** -> 204; 409 if the event has any bookings.
+- **Bookings:** `POST /api/events/:id/book` (protected, any role) takes `{ tickets }` — an integer >= 1 — and decrements seats atomically: a single conditional `updateMany` (`seatsAvailable >= tickets` AND `dateTime > now` by `ClockService`) inside one Prisma transaction, never read-then-write. If nothing is decremented, the reason is classified from a follow-up read: unknown event -> 404, event already started -> 400, not enough seats -> 409 (seats left unchanged). The price at booking time is persisted as `unitPricePaise`/`totalPricePaise`; booking status is `CONFIRMED`.
+- `POST /api/events/:id/add-seats` (ADMIN only) takes `{ seats }` — integer 1..100000 — and increments seats atomically via one `updateMany`; unknown event -> 404. Returns the updated event.
+- `GET /api/bookings/me` (protected) returns the caller's bookings newest first (`bookedAt desc`), each with nested event details, prices in rupees, and a `cancellable` flag (`status !== CANCELLED` and `dateTime > now`).
+- `POST /api/bookings/:id/cancel` (protected) is owner only (else 403); rejects past-event bookings with 400 and a second cancel with 409. Atomic: a conditional flip `status CONFIRMED -> CANCELLED` then a seats increment by the booked ticket count, in the same transaction — concurrent cancels restore the seats exactly once.
 
 ## Known gaps
 
-- **Commit provenance:** 11 commits on `master`/`main` were made without the `Co-authored-by` trailer required by CLAUDE.md rule 5:
-  `70f9372`, `4565c2f`, `6c5ed44`, `16474ff`, `00d96ac`, `a10be86`, `303fcab`, `8cb8048`, `536eee1`, `d08197e`, `a60ebb7`.
-  History was **not** rewritten to add them — no `git commit --amend` / `git filter-repo` was used — so they remain as-is. All other commits include the trailer, verified case-insensitively (matching how git treats trailers) with `git interpret-trailers --parse`.
+- **Admin screenshots:** the saved desktop and mobile Admin captures are blank, so they are not shown above.
+- **Missing commit trailers:** 14 commits on `main` have no `Co-authored-by` trailer, which CLAUDE.md rule 5 requires for AI-assisted commits.
+- **Wrong model name in commit trailers:** 149 commits name Claude Opus 4.8. The session logs in `prompts/` record the model as `nvidia/nemotron-3.5-super-vl-120b-a12b`. The trailer text came from my own prompts, which named the wrong model. History on `main` has been left as it is.
 
 ## My AI Usage
-[Mandatory section. To be filled in: which AI tools were used, how they were used, and a reflection on how AI impacted the workflow. Do not summarise or edit chat history — paste raw exports into `prompts/` and name the tool.]
+
+**Tools and model**
+- Claude Code CLI, run through `fcc-claude` with NVIDIA NIM
+- GitHub Copilot coding agent (credited on one commit)
+- Claude (chat): checked the repository and helped write this README
+- Model used in the session logs: `nvidia/nemotron-3.5-super-vl-120b-a12b`
+- Raw session logs: [`prompts/`](./prompts)
+
+**How I used it**
+- Read the assessment PDF first and listed every endpoint, field and rule before planning
+- Scaffolded the project, then built the backend and frontend in small steps with test-first rules
+- Mapped NestJS concepts to Spring Boot, since my background is Java
+- Fixed bugs, matched the UI to my Figma design, took screenshots and audited the work against the PDF
+
+**Where the AI went wrong and how it was caught**
+- **Tests after code:** search, update and delete were written before their tests, so the git history shows no red step for them. I tightened the rule to one failing test at a time.
+- **Unverified scaffold:** the first scaffold was written without running anything. I asked for install, database, test and build checks before any feature work.
+- **Unsafe database shortcut:** database login was switched to `trust` to get past a setup problem. I had it reverted.
+- **Wrong API paths:** manual browser testing showed calls going to `/api/api/events`.
+- **UI bugs:** event details could stay on "Loading" forever, "Book Now" on Home did nothing, event images ignored the category and Admin buttons were missing on mobile.
+- **Deleted user:** a valid token for a deleted user caused a 500 error instead of 401.
+
+**Impact on my workflow**
+- Most of my effort went into writing exact instructions and checking the results.
+- Passing tests were not enough. Several bugs showed up only in the running app.
+- Rules such as commit trailers were sometimes skipped, so I had to verify them.
+
+_This section was drafted with Claude's help from the session logs._
 
 ## Deliverables
 - Public Git repo link or Git bundle
