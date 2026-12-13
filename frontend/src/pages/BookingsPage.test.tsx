@@ -249,4 +249,20 @@ describe('BookingsPage', () => {
     expect(label.classList.contains('text-display-md')).toBe(false);
     expect(label.classList.contains('whitespace-nowrap')).toBe(true);
   });
+
+  it('renders the Recent Activity value small and on one line', async () => {
+    (client.get as any).mockResolvedValueOnce({ data: [bookingFixture()] });
+
+    renderBookings();
+    await waitFor(() => expect(screen.getByTestId('booking-row-b1')).toBeInTheDocument());
+    const stat = screen.getByTestId('stat-recent-activity');
+    const value = Array.from(stat.querySelectorAll('span')).find((el) =>
+      /Booked \d+ ticket/.test(el.textContent ?? ''),
+    );
+    expect(value).not.toBeNull();
+    expect(value!.classList.contains('text-display-md')).toBe(false);
+    expect(value!.classList.contains('text-display-lg')).toBe(false);
+    expect(value!.classList.contains('text-body-md')).toBe(true);
+    expect(value!.classList.contains('whitespace-nowrap')).toBe(true);
+  });
 });
