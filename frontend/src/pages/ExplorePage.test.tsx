@@ -321,12 +321,15 @@ describe('ExplorePage', () => {
     renderExplore();
     await waitFor(() => expect(screen.getByTestId('event-card-e1')).toBeInTheDocument());
 
-    const nameInput = screen.getByTestId('filter-name');
+    const nameInput = screen.getByTestId('filter-name') as HTMLInputElement;
     fireEvent.change(nameInput, { target: { value: 'rock' } });
     expect(nameInput.value).toBe('rock'); // controlled input stays usable after the re-render
 
-    // Let the 400 ms debounce fire.
-    await new Promise((resolve) => setTimeout(resolve, 500));
+    // Let the 400 ms debounce fire, wrapped in act so the re-search state
+    // update is flushed like a user-visible update.
+    await act(async () => {
+      await new Promise((resolve) => setTimeout(resolve, 500));
+    });
 
     // Bug (c): without the fix, full-page skeletons reappear and unmount the input.
     expect(screen.queryByTestId('filter-name')).not.toBeNull();
@@ -352,14 +355,12 @@ describe('ExplorePage', () => {
     expect(screen.queryByTestId(`started-e1`)).toBeNull();
 
     // Tick once: still before the start time, nothing changes.
-    vi.advanceTimersByTime(30_000);
-    await act(async () => {});
+    await act(async () => { vi.advanceTimersByTime(30_000); });
     expect(screen.getByTestId('book-btn-e1')).toBeInTheDocument();
 
     // Jump the clock past the start time and tick again.
     vi.setSystemTime(new Date(now.getTime() + 20 * 60_000)); // 19:10
-    vi.advanceTimersByTime(30_000);
-    await act(async () => {});
+    await act(async () => { vi.advanceTimersByTime(30_000); });
 
     expect(screen.getByTestId(`started-e1`)).toBeInTheDocument();
     expect(screen.queryByTestId('book-btn-e1')).toBeNull();
