@@ -208,14 +208,14 @@ The assessment PDF is the source of truth.
 - Passing tests were not enough. Several bugs showed up only in the running app.
 - Rules such as commit trailers were sometimes skipped, so I had to verify them.
 
-_This section was drafted with Claude's help from the session logs._
+
 
 ## Deliverables
 - Public Git repo link or Git bundle
 - Comprehensive `README.md` (this file)
 - Test report (`test-report.txt`)
 - `prompts/` folder with AI chat history (raw, unedited)
-- (Optional) link to deployed live app
+- link to deployed live app :https://event-booking-tau-eight.vercel.app/
 
 ## Submission
-Fresh repository for this kata. First commit dated after receiving the assessment. Not adapted from any earlier kata.
+Fresh repository for this kata. First commit dated after receiving the assessment.
