@@ -43,12 +43,12 @@ export function EventDetailsPage() {
   const [bookingError, setBookingError] = useState<string | null>(null);
   const [qty, setQty] = useState(1);
   const [booking, setBooking] = useState<{ id: string; tickets: number } | null>(null);
+  const [now, setNow] = useState(new Date());
   const mounted = useRef(true);
 
   // Re-evaluate "Started" status (has the event started?) every 30 seconds.
-  const now = useRef(new Date());
   useEffect(() => {
-    const timer = setInterval(() => { now.current = new Date(); }, 30_000);
+    const timer = setInterval(() => setNow(new Date()), 30_000);
     return () => clearInterval(timer);
   }, []);
 
@@ -89,7 +89,7 @@ export function EventDetailsPage() {
   }, [load]);
 
   const started = event
-    ? new Date(event.dateTime).getTime() <= now.current.getTime()
+    ? new Date(event.dateTime).getTime() <= now.getTime()
     : false;
   const seats = event ? seatStatus(event.seatsAvailable) : null;
   const canBook = Boolean(event && !started && event.seatsAvailable > 0 && !submitting);
