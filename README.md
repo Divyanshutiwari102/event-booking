@@ -39,8 +39,24 @@ cp .env.example .env          # edit values; .env is gitignored and never commit
 docker compose up -d          # PostgreSQL at 127.0.0.1:54329
 npm install
 npx prisma migrate dev        # apply migrations to the dev database
-npm run seed                  # creates admin + sample events (ADMIN_EMAIL / ADMIN_PASSWORD from .env)
+npm run prisma:seed           # creates admin + sample events (ADMIN_EMAIL / ADMIN_PASSWORD from .env)
 npm run start:dev             # API on http://localhost:3000
+```
+
+### Test database (`event_booking_test`)
+
+The backend e2e suite runs against a separate test database,
+`event_booking_test` on port 54329 (`TEST_DATABASE_URL`). Create and migrate it
+once before running `npm test` (PostgreSQL must be running via `docker compose`):
+
+```bash
+cd backend
+# Create the test database.
+PGPASSWORD=eventpass psql -h 127.0.0.1 -p 54329 -U eventuser -c 'CREATE DATABASE event_booking_test;'
+
+# Apply migrations to the test database.
+TEST_DATABASE_URL="postgresql://eventuser:eventpass@127.0.0.1:54329/event_booking_test?schema=public" \
+  npx prisma migrate deploy
 ```
 The seed loads 12 sample events (EVT-1042 to EVT-1053) with Indian venues and
 rupee pricing. All events are demo/sample data (the site footer states this) —
@@ -93,8 +109,6 @@ Captured against the EVENTIFY dark design at two breakpoints:
 | Event details | ![Details desktop](./docs/screenshots/details-desktop.png) | ![Details mobile](./docs/screenshots/details-mobile.png) |
 | My Bookings | ![Bookings desktop](./docs/screenshots/bookings-desktop.png) | ![Bookings mobile](./docs/screenshots/bookings-mobile.png) |
 | Admin | ![Admin desktop](./docs/screenshots/admin-desktop.png) | ![Admin mobile](./docs/screenshots/admin-mobile.png) |
-
-The screenshot files themselves are not in the repo yet — see Known gaps.
 
 ## Known gaps
 
