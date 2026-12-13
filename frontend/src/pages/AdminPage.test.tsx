@@ -217,6 +217,66 @@ describe('AdminPage', () => {
     expect(screen.queryByTestId('edit-name-ev1')).toBeNull();
   });
 
+  const localDateTime = (iso: string) => {
+    const d = new Date(iso);
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  };
+
+  it('closes the add-seats panel when Cancel is clicked (removes id from addingSeats)', async () => {
+    (client.get as any).mockResolvedValueOnce({ data: [baseEvent] });
+    renderAdmin();
+    await waitFor(() => expect(screen.getByTestId('event-row-ev1')).toBeInTheDocument());
+
+    fireEvent.click(screen.getByTestId('btn-add-seats-ev1'));
+    expect(screen.getByTestId('add-seats-input-ev1')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByTestId('btn-cancel-seats-ev1'));
+    expect(screen.queryByTestId('add-seats-input-ev1')).toBeNull();
+    expect(client.post).not.toHaveBeenCalledWith('/events/ev1/add-seats', expect.anything());
+  });
+
+  it('shows local time (not a UTC slice) in the edit datetime input', async () => {
+    (client.get as any).mockResolvedValueOnce({ data: [baseEvent] });
+    renderAdmin();
+    await waitFor(() => expect(screen.getByTestId('event-row-ev1')).toBeInTheDocument());
+
+    fireEvent.click(screen.getByTestId('btn-edit-ev1'));
+
+    const input = screen.getByTestId('edit-datetime-ev1');
+    expect(input).toBeInTheDocument();
+    expect(input.value).toBe(localDateTime(baseEvent.dateTime));
+  });
+
+  it('converts edit dateTime to ISO only on save', async () => {
+    (client.get as any).mockResolvedValueOnce({ data: [baseEvent] });
+    (client.put as any).mockResolvedValueOnce({ data: baseEvent });
+
+    renderAdmin();
+    await waitFor(() => expect(screen.getByTestId('event-row-ev1')).toBeInTheDocument());
+
+    fireEvent.click(screen.getByTestId('btn-edit-ev1'));
+
+    const d = new Date(baseEvent.dateTime);
+    const pad = (n: number) => String(n).padStart(2, '0');
+    const changed = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad((d.getMinutes() + 1) % 60)}`;
+    const expectedIso = new Date(changed).toISOString();
+
+    fireEvent.change(screen.getByTestId('edit-datetime-ev1'), { target: { value: changed } });
+    fireEvent.click(screen.getByTestId('btn-save-ev1'));
+
+    await waitFor(() =>
+      expect(client.put).toHaveBeenCalledWith('/events/ev1', {
+        name: 'Jazz Night',
+        eventCode: 'EVT-1',
+        venue: 'The Hall, Mumbai',
+        category: 'Concert',
+        dateTime: expectedIso,
+        price: 500,
+      }),
+    );
+  });
+
   it('shows stat cards: total events and available tickets (no Total Bookings card)', async () => {
     (client.get as any).mockResolvedValueOnce({ data: [
       { ...baseEvent, seatsAvailable: 5 },
