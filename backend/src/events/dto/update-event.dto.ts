@@ -32,7 +32,13 @@ export class UpdateEventDto {
   @IsISO8601()
   dateTime?: string;
 
-  @Transform(({ value }) => Number(value))
+  @Transform(({ value }) => {
+    // Leave null, "" and non-numeric values untouched so they are not silently
+    // coerced to 0: @IsOptional skips null/undefined and IsNumber rejects "".
+    if (value === null || value === '' || value === undefined) return value;
+    const n = Number(value);
+    return Number.isFinite(n) ? n : value;
+  })
   @IsOptional()
   @IsNumber({ maxDecimalPlaces: 2 })
   @Min(0)
