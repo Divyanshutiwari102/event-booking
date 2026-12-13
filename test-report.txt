@@ -1,6 +1,6 @@
 ==============================================
  Event Booking — Test Report
- Generated: 2026-12-13T13:54:54Z
+ Generated: 2026-12-13T15:08:56Z
 ==============================================
 
 --- Backend (NestJS + Jest + Supertest) ---
@@ -8,15 +8,15 @@
 > backend@1.0.0 test
 > jest --coverage
 
-PASS src/events/events.e2e.spec.ts (10.763 s)
-PASS src/bookings/bookings.e2e.spec.ts (7.634 s)
-PASS src/auth/auth.e2e.spec.ts
-PASS src/main.spec.ts
-PASS src/auth/auth.service.spec.ts
-PASS src/cors/cors.e2e.spec.ts
-PASS src/auth/auth.guard.spec.ts
-PASS src/bookings/bookings.service.spec.ts
-PASS src/events/events.service.spec.ts
+PASS src/events/events.e2e.spec.ts (28.857 s)
+PASS src/bookings/bookings.e2e.spec.ts (30.152 s)
+PASS src/cors/cors.e2e.spec.ts (7.319 s)
+PASS src/auth/auth.e2e.spec.ts (11.979 s)
+PASS src/main.spec.ts (13.591 s)
+PASS src/auth/auth.guard.spec.ts (5.816 s)
+PASS src/auth/auth.service.spec.ts (9.288 s)
+PASS src/events/events.service.spec.ts (10.181 s)
+PASS src/bookings/bookings.service.spec.ts (15.026 s)
 PASS src/seed.spec.ts
 ---------------------------------|---------|----------|---------|---------|-------------------
 File                             | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
@@ -72,7 +72,7 @@ All files                        |    90.8 |    76.81 |   93.15 |   91.22 |
 Test Suites: 10 passed, 10 total
 Tests:       137 passed, 137 total
 Snapshots:   0 total
-Time:        33.464 s, estimated 36 s
+Time:        138.636 s
 Ran all test suites.
 
 --- Frontend (React + Vitest + React Testing Library) ---
@@ -80,32 +80,6 @@ Ran all test suites.
 [1m[46m RUN [49m[22m [36mv3.2.7 [39m[90mC:/Users/divya/Downloads/Java Projects/event-booking/frontend[39m
       [2mCoverage enabled with [22m[33mv8[39m
 
- [32m✓[39m src/utils/format.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 80[2mms[22m[39m
- [32m✓[39m src/pages/EventDetailsPage.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[33m 1163[2mms[22m[39m
-   [33m[2m✓[22m[39m EventDetailsPage[2m > [22mloads the event from GET /events and renders its details [33m 501[2mms[22m[39m
- [32m✓[39m src/utils/build-search-query.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 15[2mms[22m[39m
- [32m✓[39m src/utils/debounce.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 19[2mms[22m[39m
- [32m✓[39m src/components/CategoryImage.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[32m 201[2mms[22m[39m
- [32m✓[39m src/api/client-base-url.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 19[2mms[22m[39m
- [32m✓[39m src/components/Toast.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[32m 158[2mms[22m[39m
- [32m✓[39m src/auth/AuthContext.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[33m 505[2mms[22m[39m
- [32m✓[39m src/pages/LoginPage.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 337[2mms[22m[39m
- [32m✓[39m src/pages/ExplorePageBookNow.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 434[2mms[22m[39m
-   [33m[2m✓[22m[39m Explore Book Now navigation[2m > [22mevery Book Now button links to /events/:id and clicking shows the details page [33m 431[2mms[22m[39m
- [32m✓[39m src/pages/BookingFlow.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 503[2mms[22m[39m
-   [33m[2m✓[22m[39m booking flow (StrictMode)[2m > [22mExplore card Book Now -> details page -> qty stepper -> Book Tickets -> POST { tickets: n } -> BKG- toast [33m 498[2mms[22m[39m
- [32m✓[39m src/pages/RegisterPage.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[32m 219[2mms[22m[39m
- [32m✓[39m src/pages/ExplorePageNavigation.test.tsx [2m([22m[2m19 tests[22m[2m)[22m[33m 2125[2mms[22m[39m
-   [33m[2m✓[22m[39m ExplorePage: browser URL stays on /events when filters change[2m > [22mkeeps the URL at /events when typing the event name filter [33m 346[2mms[22m[39m
- [32m✓[39m src/components/Navbar.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[33m 532[2mms[22m[39m
- [32m✓[39m src/pages/HomePage.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 866[2mms[22m[39m
- [32m✓[39m src/components/Layout.test.tsx [2m([22m[2m1 test[22m[2m)[22m[32m 166[2mms[22m[39m
- [32m✓[39m src/pages/BookingsPage.test.tsx [2m([22m[2m14 tests[22m[2m)[22m[33m 1001[2mms[22m[39m
- [32m✓[39m src/pages/AdminPage.test.tsx [2m([22m[2m13 tests[22m[2m)[22m[33m 1292[2mms[22m[39m
- [32m✓[39m src/pages/ExplorePage.test.tsx [2m([22m[2m17 tests[22m[2m)[22m[33m 1789[2mms[22m[39m
-   [33m[2m✓[22m[39m ExplorePage[2m > [22mkeeps filter input mounted and results visible while a re-search debounces [33m 584[2mms[22m[39m
- [32m✓[39m src/api/client.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 8[2mms[22m[39m
- [32m✓[39m src/utils/seats.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 5[2mms[22m[39m
 [90mstdout[2m | src/utils/color-contrast.test.ts[2m > [22m[2mEVENTIFY dark-mode contrast[2m > [22m[2mmeets 4.5:1 against 'background (evt.bg)' for every text token
 [22m[39mtext (evt.text) on #0F131D: 14.40:1
 secondary (evt.secondary) on #0F131D: 10.93:1
@@ -116,19 +90,124 @@ muted (evt.muted) on #0F131D: 5.84:1
 secondary (evt.secondary) on #171B26: 10.13:1
 muted (evt.muted) on #171B26: 5.41:1
 
- [32m✓[39m src/utils/color-contrast.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 10[2mms[22m[39m
- [32m✓[39m src/utils/booking-reference.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m src/utils/color-contrast.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m src/api/client.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 62[2mms[22m[39m
+ [32m✓[39m src/pages/BookingFlow.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 4002[2mms[22m[39m
+   [33m[2m✓[22m[39m booking flow (StrictMode)[2m > [22mExplore card Book Now -> details page -> qty stepper -> Book Tickets -> POST { tickets: n } -> BKG- toast [33m 3982[2mms[22m[39m
+ [32m✓[39m src/utils/format.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 444[2mms[22m[39m
+   [33m[2m✓[22m[39m formatMoney[2m > [22mformats whole rupees with the ₹ symbol and two decimals [33m 322[2mms[22m[39m
+ [32m✓[39m src/utils/build-search-query.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 121[2mms[22m[39m
+ [32m✓[39m src/pages/EventDetailsPage.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[33m 7667[2mms[22m[39m
+   [33m[2m✓[22m[39m EventDetailsPage[2m > [22mloads the event from GET /events and renders its details [33m 2384[2mms[22m[39m
+   [33m[2m✓[22m[39m EventDetailsPage[2m > [22mrenders the event under React StrictMode without getting stuck loading [33m 788[2mms[22m[39m
+   [33m[2m✓[22m[39m EventDetailsPage[2m > [22mdisables booking when the event is sold out [33m 318[2mms[22m[39m
+   [33m[2m✓[22m[39m EventDetailsPage[2m > [22mkeeps the ticket quantity within 1..seatsAvailable [33m 557[2mms[22m[39m
+   [33m[2m✓[22m[39m EventDetailsPage[2m > [22mshows the line total as quantity x price [33m 365[2mms[22m[39m
+   [33m[2m✓[22m[39m EventDetailsPage[2m > [22mhides the booking card once the event has started (fake-timer clock) [33m 1046[2mms[22m[39m
+   [33m[2m✓[22m[39m EventDetailsPage[2m > [22mposts exactly { tickets: n } and shows a success toast with the BKG- reference [33m 762[2mms[22m[39m
+   [33m[2m✓[22m[39m EventDetailsPage[2m > [22mshows the backend error inline when booking fails (409) [33m 966[2mms[22m[39m
+ [32m✓[39m src/pages/LoginPage.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 2135[2mms[22m[39m
+   [33m[2m✓[22m[39m LoginPage[2m > [22mposts credentials, stores the session, and navigates to / on success [33m 1520[2mms[22m[39m
+   [33m[2m✓[22m[39m LoginPage[2m > [22mshows the backend error message and stays on /login when login fails [33m 451[2mms[22m[39m
+ [32m✓[39m src/pages/ExplorePageNavigation.test.tsx [2m([22m[2m19 tests[22m[2m)[22m[33m 13764[2mms[22m[39m
+   [33m[2m✓[22m[39m ExplorePage: browser URL stays on /events when filters change[2m > [22mkeeps the URL at /events when typing the event name filter [33m 1743[2mms[22m[39m
+   [33m[2m✓[22m[39m ExplorePage: browser URL stays on /events when filters change[2m > [22mkeeps the URL at /events when typing the venue filter [33m 893[2mms[22m[39m
+   [33m[2m✓[22m[39m ExplorePage: browser URL stays on /events when filters change[2m > [22mclicking the All category chip keeps the URL at /events [33m 587[2mms[22m[39m
+   [33m[2m✓[22m[39m ExplorePage: browser URL stays on /events when filters change[2m > [22mclicking the Concert category chip keeps the URL at /events [33m 895[2mms[22m[39m
+   [33m[2m✓[22m[39m ExplorePage: browser URL stays on /events when filters change[2m > [22mclicking the Conference category chip keeps the URL at /events [33m 564[2mms[22m[39m
+   [33m[2m✓[22m[39m ExplorePage: browser URL stays on /events when filters change[2m > [22mclicking the Sports category chip keeps the URL at /events [33m 615[2mms[22m[39m
+   [33m[2m✓[22m[39m ExplorePage: browser URL stays on /events when filters change[2m > [22mclicking the Theatre category chip keeps the URL at /events [33m 451[2mms[22m[39m
+   [33m[2m✓[22m[39m ExplorePage: browser URL stays on /events when filters change[2m > [22mclicking the Today date preset keeps the URL at /events [33m 680[2mms[22m[39m
+   [33m[2m✓[22m[39m ExplorePage: browser URL stays on /events when filters change[2m > [22mclicking the Next 7 days date preset keeps the URL at /events [33m 630[2mms[22m[39m
+   [33m[2m✓[22m[39m ExplorePage: browser URL stays on /events when filters change[2m > [22mclicking the Next 30 days date preset keeps the URL at /events [33m 853[2mms[22m[39m
+   [33m[2m✓[22m[39m ExplorePage: browser URL stays on /events when filters change[2m > [22mpicking from/to dates keeps the URL at /events with the date params [33m 1006[2mms[22m[39m
+   [33m[2m✓[22m[39m ExplorePage: browser URL stays on /events when filters change[2m > [22mtyping min and max price keeps the URL at /events with the price params [33m 712[2mms[22m[39m
+   [33m[2m✓[22m[39m ExplorePage: browser URL stays on /events when filters change[2m > [22mclicking the sort-date-soonest sort option keeps the URL at /events [33m 303[2mms[22m[39m
+   [33m[2m✓[22m[39m ExplorePage: browser URL stays on /events when filters change[2m > [22mclicking the sort-price-low-high sort option keeps the URL at /events [33m 885[2mms[22m[39m
+   [33m[2m✓[22m[39m ExplorePage: browser URL stays on /events when filters change[2m > [22mclicking the sort-price-high-low sort option keeps the URL at /events [33m 771[2mms[22m[39m
+   [33m[2m✓[22m[39m ExplorePage: browser URL stays on /events when filters change[2m > [22mclicking Clear filters returns the URL to /events with no query string [33m 973[2mms[22m[39m
+   [33m[2m✓[22m[39m ExplorePage: browser URL stays on /events when filters change[2m > [22mopening /events?category=conference preselects Conference and calls the API with category=conference [33m 402[2mms[22m[39m
+   [33m[2m✓[22m[39m ExplorePage: browser URL stays on /events when filters change[2m > [22mkeeps the URL at /events under StrictMode when typing the name filter [33m 594[2mms[22m[39m
+ [32m✓[39m src/pages/HomePage.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 7483[2mms[22m[39m
+   [33m[2m✓[22m[39m HomePage[2m > [22mguest: shows hero, category tiles and sign-in prompt, makes no API call [33m 1403[2mms[22m[39m
+   [33m[2m✓[22m[39m HomePage[2m > [22mguest: clicking Explore navigates to /events [33m 627[2mms[22m[39m
+   [33m[2m✓[22m[39m HomePage[2m > [22muser: fetches /events, shows category tile counts and featured cards [33m 1007[2mms[22m[39m
+   [33m[2m✓[22m[39m HomePage[2m > [22muser: category select filters featured events [33m 907[2mms[22m[39m
+   [33m[2m✓[22m[39m HomePage[2m > [22muser: clicking Book Now on an event card navigates to /events/:id (StrictMode) [33m 1160[2mms[22m[39m
+   [33m[2m✓[22m[39m HomePage[2m > [22muser: category tile click navigates to /events?category=concert (StrictMode) [33m 1399[2mms[22m[39m
+   [33m[2m✓[22m[39m HomePage[2m > [22muser: typing in the home search filters the featured events [33m 898[2mms[22m[39m
+ [32m✓[39m src/pages/ExplorePageBookNow.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 5048[2mms[22m[39m
+   [33m[2m✓[22m[39m Explore Book Now navigation[2m > [22mevery Book Now button links to /events/:id and clicking shows the details page [33m 5029[2mms[22m[39m
+ [32m✓[39m src/pages/ExplorePage.test.tsx [2m([22m[2m17 tests[22m[2m)[22m[33m 10195[2mms[22m[39m
+   [33m[2m✓[22m[39m ExplorePage[2m > [22mloads upcoming events from GET /events when no filters are set [33m 1425[2mms[22m[39m
+   [33m[2m✓[22m[39m ExplorePage[2m > [22mshows skeletons while loading [33m 353[2mms[22m[39m
+   [33m[2m✓[22m[39m ExplorePage[2m > [22mrenders an event whose date is in the past as Started [33m 354[2mms[22m[39m
+   [33m[2m✓[22m[39m ExplorePage[2m > [22mdebounces filter changes and calls GET /events/search with built query [33m 604[2mms[22m[39m
+   [33m[2m✓[22m[39m ExplorePage[2m > [22mfilters by category chip [33m 554[2mms[22m[39m
+   [33m[2m✓[22m[39m ExplorePage[2m > [22mfilters by date preset (Next 7 days) [33m 857[2mms[22m[39m
+   [33m[2m✓[22m[39m ExplorePage[2m > [22mguards minPrice > maxPrice with an inline message and no search call [33m 793[2mms[22m[39m
+   [33m[2m✓[22m[39m ExplorePage[2m > [22mshows the empty state with Clear filters [33m 316[2mms[22m[39m
+   [33m[2m✓[22m[39m ExplorePage[2m > [22mshows the backend error with a Retry button [33m 434[2mms[22m[39m
+   [33m[2m✓[22m[39m ExplorePage[2m > [22msorts by price client-side without refetching [33m 710[2mms[22m[39m
+   [33m[2m✓[22m[39m ExplorePage[2m > [22mtreats a past event as Started and disables booking [33m 536[2mms[22m[39m
+   [33m[2m✓[22m[39m ExplorePage[2m > [22mwraps the page in <main className="w-full"> [33m 317[2mms[22m[39m
+   [33m[2m✓[22m[39m ExplorePage[2m > [22mkeeps filter input mounted and results visible while a re-search debounces [33m 730[2mms[22m[39m
+   [33m[2m✓[22m[39m ExplorePage[2m > [22mre-renders on clock ticks so an event that starts shows "Started" [33m 722[2mms[22m[39m
+   [33m[2m✓[22m[39m ExplorePage[2m > [22mapplies grid in grid view and flex (not both) in list view [33m 965[2mms[22m[39m
+ [32m✓[39m src/components/CategoryImage.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[33m 1771[2mms[22m[39m
+   [33m[2m✓[22m[39m CategoryImage[2m > [22mrenders the given image src with lazy loading and alt text [33m 917[2mms[22m[39m
+ [32m✓[39m src/pages/RegisterPage.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 1243[2mms[22m[39m
+   [33m[2m✓[22m[39m RegisterPage[2m > [22mposts name, email and password and navigates to /login on success [33m 1055[2mms[22m[39m
+ [32m✓[39m src/components/Toast.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 1802[2mms[22m[39m
+   [33m[2m✓[22m[39m Toast[2m > [22mrenders nothing when there are no toasts [33m 648[2mms[22m[39m
+   [33m[2m✓[22m[39m Toast[2m > [22mshows a success toast inside an aria-live="polite" region [33m 861[2mms[22m[39m
+ [32m✓[39m src/auth/AuthContext.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[33m 3915[2mms[22m[39m
+   [33m[2m✓[22m[39m AuthContext[2m > [22mlogin stores token + user in localStorage and sets the client token [33m 1941[2mms[22m[39m
+   [33m[2m✓[22m[39m AuthContext[2m > [22mlogin rejects with the backend {statusCode, message, error} shape [33m 360[2mms[22m[39m
+   [33m[2m✓[22m[39m AuthContext[2m > [22mlogout clears localStorage and the client token [33m 538[2mms[22m[39m
+   [33m[2m✓[22m[39m AuthContext[2m > [22mclears the session and navigates to /login when the registered 401 handler fires [33m 348[2mms[22m[39m
+ [32m✓[39m src/components/Navbar.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[33m 2518[2mms[22m[39m
+   [33m[2m✓[22m[39m Navbar[2m > [22mguest: shows Log In / Sign Up, no logout or admin link [33m 758[2mms[22m[39m
+   [33m[2m✓[22m[39m Navbar[2m > [22muser: shows name chip + logout, hides login/register [33m 376[2mms[22m[39m
+   [33m[2m✓[22m[39m Navbar[2m > [22madmin: shows Admin Dashboard link [33m 549[2mms[22m[39m
+   [33m[2m✓[22m[39m Navbar[2m > [22mnavigates on desktop links [33m 300[2mms[22m[39m
+ [32m✓[39m src/components/Layout.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 870[2mms[22m[39m
+   [33m[2m✓[22m[39m Layout[2m > [22mrenders child routes via Outlet inside the shell with navbar and footer tagline [33m 819[2mms[22m[39m
+ [32m✓[39m src/pages/BookingsPage.test.tsx [2m([22m[2m14 tests[22m[2m)[22m[33m 6448[2mms[22m[39m
+   [33m[2m✓[22m[39m BookingsPage[2m > [22mshows loading state while fetching /bookings/me [33m 1654[2mms[22m[39m
+   [33m[2m✓[22m[39m BookingsPage[2m > [22mshows welcome card, stat cards and empty state when there are no bookings [33m 355[2mms[22m[39m
+   [33m[2m✓[22m[39m BookingsPage[2m > [22mlists confirmed bookings and cancels one on confirm (reloads the list from the backend) [33m 909[2mms[22m[39m
+   [33m[2m✓[22m[39m BookingsPage[2m > [22mdismisses the confirm dialog without cancelling when No is clicked [33m 417[2mms[22m[39m
+   [33m[2m✓[22m[39m BookingsPage[2m > [22mshows the backend error inline when cancellation fails and keeps the row [33m 934[2mms[22m[39m
+   [33m[2m✓[22m[39m BookingsPage[2m > [22mshows stat totals across the booking list [33m 300[2mms[22m[39m
+   [33m[2m✓[22m[39m BookingsPage[2m > [22mshows the booking reference as BKG- plus the first 8 characters of the id [33m 465[2mms[22m[39m
+   [33m[2m✓[22m[39m BookingsPage[2m > [22mrenders the Recent Activity value small and on one line [33m 421[2mms[22m[39m
+ [32m✓[39m src/pages/AdminPage.test.tsx [2m([22m[2m16 tests[22m[2m)[22m[33m 11254[2mms[22m[39m
+   [33m[2m✓[22m[39m AdminPage[2m > [22mshows the admin shell with stat cards and a create-event form [33m 4728[2mms[22m[39m
+   [33m[2m✓[22m[39m AdminPage[2m > [22mloads the events and renders the stat cards under StrictMode [33m 1085[2mms[22m[39m
+   [33m[2m✓[22m[39m AdminPage[2m > [22mcreates an event and lists it, with a success toast [33m 1081[2mms[22m[39m
+   [33m[2m✓[22m[39m AdminPage[2m > [22mrenders event prices with formatMoney (rupees, ₹ symbol, two decimals) [33m 304[2mms[22m[39m
+   [33m[2m✓[22m[39m AdminPage[2m > [22mshows the backend error inline when creation fails and adds nothing [33m 630[2mms[22m[39m
+   [33m[2m✓[22m[39m AdminPage[2m > [22madds seats to an event (atomic increment) and updates the row [33m 482[2mms[22m[39m
+   [33m[2m✓[22m[39m AdminPage[2m > [22mupdates an event via PUT without seatsAvailable and refreshes the row [33m 500[2mms[22m[39m
+   [33m[2m✓[22m[39m AdminPage[2m > [22mcloses the add-seats panel when Cancel is clicked (removes id from addingSeats) [33m 336[2mms[22m[39m
+   [33m[2m✓[22m[39m AdminPage[2m > [22mconverts edit dateTime to ISO only on save [33m 505[2mms[22m[39m
+   [33m[2m✓[22m[39m AdminPage[2m > [22mdeletes an event on confirm and shows a toast [33m 374[2mms[22m[39m
+ [32m✓[39m src/utils/debounce.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+ [32m✓[39m src/api/client-base-url.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 34[2mms[22m[39m
+ [32m✓[39m src/utils/seats.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m src/utils/booking-reference.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 4[2mms[22m[39m
 
 [2m Test Files [22m [1m[32m23 passed[39m[22m[90m (23)[39m
-[2m      Tests [22m [1m[32m157 passed[39m[22m[90m (157)[39m
-[2m   Start at [22m 19:25:32
-[2m   Duration [22m 15.25s[2m (transform 2.34s, setup 19.05s, collect 15.47s, tests 11.45s, environment 135.28s, prepare 10.61s)[22m
+[2m      Tests [22m [1m[32m160 passed[39m[22m[90m (160)[39m
+[2m   Start at [22m 20:41:41
+[2m   Duration [22m 91.60s[2m (transform 16.44s, setup 149.37s, collect 124.83s, tests 80.82s, environment 792.06s, prepare 106.99s)[22m
 
 [34m % [39m[2mCoverage report from [22m[33mv8[39m
 -------------------|---------|----------|---------|---------|-------------------
 File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
 -------------------|---------|----------|---------|---------|-------------------
-All files          |   90.65 |    87.99 |   84.25 |   90.65 |                   
+All files          |   90.75 |    88.29 |   86.04 |   90.75 |                   
  frontend          |       0 |        0 |       0 |       0 |                   
   ...css.config.js |       0 |        0 |       0 |       0 | 1-6               
   ...ind.config.js |       0 |        0 |       0 |       0 | 1-106             
@@ -148,8 +227,8 @@ All files          |   90.65 |    87.99 |   84.25 |   90.65 |
   Navbar.tsx       |   99.34 |    88.88 |   44.44 |   99.34 | 120               
   Toast.tsx        |     100 |      100 |     100 |     100 |                   
   useToast.tsx     |   91.66 |     87.5 |     100 |   91.66 | 31-32             
- ...tend/src/pages |    97.5 |    86.94 |   87.05 |    97.5 |                   
-  AdminPage.tsx    |    94.2 |    79.43 |   72.97 |    94.2 | ...01-403,465,510 
+ ...tend/src/pages |   97.62 |    87.37 |   89.65 |   97.62 |                   
+  AdminPage.tsx    |   94.64 |    81.41 |   79.48 |   94.64 | ...93,412-414,476 
   BookingsPage.tsx |   98.09 |    81.66 |     100 |   98.09 | ...33-334,342-343 
   ...tailsPage.tsx |   98.16 |    83.05 |     100 |   98.16 | 67-69,83,335      
   ExplorePage.tsx  |   99.11 |    95.52 |   95.83 |   99.11 | 149-150,540-541   
