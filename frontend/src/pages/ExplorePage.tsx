@@ -8,10 +8,10 @@ import { seatStatus } from '../utils/seats';
 const DEBOUNCE_MS = 400;
 
 const CATEGORY_BADGE: Record<string, string> = {
-  concert: 'bg-purple-100 text-purple-900',
-  conference: 'bg-blue-100 text-blue-900',
-  sports: 'bg-green-100 text-green-900',
-  theatre: 'bg-rose-100 text-rose-900',
+  concert: 'border-purple-500/50 bg-purple-900/20 text-purple-400',
+  conference: 'border-blue-500/50 bg-blue-900/20 text-blue-400',
+  sports: 'border-green-500/50 bg-green-900/20 text-green-400',
+  theatre: 'border-rose-500/50 bg-rose-900/20 text-rose-400',
 };
 
 const SORTS = [
@@ -220,7 +220,7 @@ export function ExplorePage() {
           <h1 className="text-2xl font-bold text-evt-text mb-6">Explore Events</h1>
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {[1, 2, 3].map((i) => (
-              <div key={i} data-testid="skeleton" className="h-64 rounded-xl bg-slate-800 pulse" />
+              <div key={i} data-testid="skeleton" className="h-64 rounded-card bg-evt-raised pulse" />
             ))}
           </div>
         </div>
@@ -261,31 +261,31 @@ export function ExplorePage() {
 
         <section
           data-testid="filters-card"
-          className="mb-8 rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
+          className="mb-8 rounded-card border border-evt-border bg-evt-surface p-6 shadow-card"
         >
           <h2 className="text-sm font-semibold text-slate-900 mb-4">Filters</h2>
 
           <div className="grid gap-4 md:grid-cols-12">
             <div className="md:col-span-4 space-y-2">
-              <label className="block text-xs font-medium text-slate-600">Event name</label>
+              <label className="block text-xs font-medium text-evt-secondary">Event name</label>
               <input
                 data-testid="filter-name"
                 value={filters.name}
                 onChange={(e) => setFilter('name', e.target.value)}
-                className="w-full rounded-md border border-slate-300 bg-white text-slate-900 px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+                className="w-full rounded-md border border-evt-border bg-evt-input text-evt-text px-3 py-2 focus:ring-2 focus:ring-evt-primary focus:border-evt-primary outline-none"
               />
             </div>
             <div className="md:col-span-4 space-y-2">
-              <label className="block text-xs font-medium text-slate-600">Venue or city</label>
+              <label className="block text-xs font-medium text-evt-secondary">Venue or city</label>
               <input
                 data-testid="filter-venue"
                 value={filters.venue}
                 onChange={(e) => setFilter('venue', e.target.value)}
-                className="w-full rounded-md border border-slate-300 bg-white text-slate-900 px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+                className="w-full rounded-md border border-evt-border bg-evt-input text-evt-text px-3 py-2 focus:ring-2 focus:ring-evt-primary focus:border-evt-primary outline-none"
               />
             </div>
             <div className="md:col-span-4 space-y-2">
-              <label className="block text-xs font-medium text-slate-600">Category</label>
+              <label className="block text-xs font-medium text-evt-secondary">Category</label>
               <div className="flex gap-2">
                 {['All', 'Concert', 'Conference', 'Sports', 'Theatre'].map((label) => {
                   const value = label === 'All' ? 'All' : label.toLowerCase();
@@ -296,8 +296,8 @@ export function ExplorePage() {
                       onClick={() => setFilter('category', value)}
                       className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
                         filters.category === value
-                          ? 'bg-slate-900 text-white border-slate-900'
-                          : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50'
+                          ? 'bg-evt-primary text-white border-evt-primary'
+                          : 'bg-evt-surface text-evt-secondary border-evt-border hover:bg-evt-input'
                       }`}
                     >
                       {label}
@@ -308,7 +308,7 @@ export function ExplorePage() {
             </div>
 
             <div className="md:col-span-4 space-y-2">
-              <label className="block text-xs font-medium text-slate-600">Date range</label>
+              <label className="block text-xs font-medium text-evt-secondary">Date range</label>
               <div className="space-y-2">
                 {PRESETS.map((p) => (
                   <label key={p.value} className="flex items-center gap-2 text-sm cursor-pointer">
@@ -317,7 +317,7 @@ export function ExplorePage() {
                       type="radio"
                       checked={filters.preset === p.value}
                       onChange={() => setFilter('preset', p.value)}
-                      className="form-radio text-blue-600"
+                      className="form-radio text-evt-accent"
                     />
                     {p.label}
                   </label>
@@ -329,40 +329,40 @@ export function ExplorePage() {
                   type="date"
                   value={filters.from}
                   onChange={(e) => setFilter('from', e.target.value)}
-                  className="rounded-md border border-slate-300 bg-white text-slate-900 px-2 py-1.5 text-xs focus:ring-2 focus:ring-blue-500 outline-none"
+                  className="rounded-md border border-evt-border bg-evt-input text-evt-text px-2 py-1.5 text-xs focus:ring-2 focus:ring-evt-primary outline-none"
                 />
                 <input
                   data-testid="filter-to"
                   type="date"
                   value={filters.to}
                   onChange={(e) => setFilter('to', e.target.value)}
-                  className="rounded-md border border-slate-300 bg-white text-slate-900 px-2 py-1.5 text-xs focus:ring-2 focus:ring-blue-500 outline-none"
+                  className="rounded-md border border-evt-border bg-evt-input text-evt-text px-2 py-1.5 text-xs focus:ring-2 focus:ring-evt-primary outline-none"
                 />
               </div>
             </div>
 
             <div className="md:col-span-4 space-y-2">
-              <label className="block text-xs font-medium text-slate-600">Price (₹)</label>
+              <label className="block text-xs font-medium text-evt-secondary">Price (₹)</label>
               <div className="grid grid-cols-2 gap-2">
                 <input
                   data-testid="filter-min-price"
                   type="number"
                   value={filters.minPrice}
                   onChange={(e) => setFilter('minPrice', e.target.value)}
-                  className="rounded-md border border-slate-300 bg-white text-slate-900 px-2 py-1.5 text-xs focus:ring-2 focus:ring-blue-500 outline-none"
+                  className="rounded-md border border-evt-border bg-evt-input text-evt-text px-2 py-1.5 text-xs focus:ring-2 focus:ring-evt-primary outline-none"
                 />
                 <input
                   data-testid="filter-max-price"
                   type="number"
                   value={filters.maxPrice}
                   onChange={(e) => setFilter('maxPrice', e.target.value)}
-                  className="rounded-md border border-slate-300 bg-white text-slate-900 px-2 py-1.5 text-xs focus:ring-2 focus:ring-blue-500 outline-none"
+                  className="rounded-md border border-evt-border bg-evt-input text-evt-text px-2 py-1.5 text-xs focus:ring-2 focus:ring-evt-primary outline-none"
                 />
               </div>
             </div>
 
             <div className="md:col-span-4 space-y-2">
-              <label className="block text-xs font-medium text-slate-600">Sort by</label>
+              <label className="block text-xs font-medium text-evt-secondary">Sort by</label>
               <div className="space-y-1">
                 {SORTS.map((s) => (
                   <button
@@ -371,8 +371,8 @@ export function ExplorePage() {
                     onClick={() => setSort(s.value)}
                     className={`w-full text-left rounded-md border px-3 py-1.5 text-xs transition-colors ${
                       sort === s.value
-                        ? 'bg-blue-600 text-white border-blue-600'
-                        : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50'
+                        ? 'bg-gradient-to-r from-evt-primary to-evt-primary-hover text-white border-evt-primary'
+                        : 'bg-evt-surface text-evt-secondary border-evt-border hover:bg-evt-input'
                     }`}
                   >
                     {s.label}
@@ -387,7 +387,7 @@ export function ExplorePage() {
                   data-testid="view-grid"
                   onClick={() => setView('grid')}
                   className={`rounded-md border px-2 py-1.5 transition-colors ${
-                    view === 'grid' ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-300'
+                    view === 'grid' ? 'bg-evt-primary text-white border-evt-primary' : 'bg-evt-surface text-evt-secondary border-evt-border hover:bg-evt-input'
                   }`}
                 >
                   Grid
@@ -396,7 +396,7 @@ export function ExplorePage() {
                   data-testid="view-list"
                   onClick={() => setView('list')}
                   className={`rounded-md border px-2 py-1.5 transition-colors ${
-                    view === 'list' ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-300'
+                    view === 'list' ? 'bg-evt-primary text-white border-evt-primary' : 'bg-evt-surface text-evt-secondary border-evt-border hover:bg-evt-input'
                   }`}
                 >
                   List
@@ -407,7 +407,7 @@ export function ExplorePage() {
                   <button
                     data-testid="clear-filters"
                     onClick={() => setFilters({ name: '', venue: '', category: 'All', preset: 'any', from: '', to: '', minPrice: '', maxPrice: '' })}
-                    className="text-xs text-red-600 hover:underline"
+                    className="text-xs text-evt-accent hover:underline"
                   >
                     Clear filters
                   </button>
@@ -434,16 +434,17 @@ export function ExplorePage() {
             const seats = seatStatus(event.seatsAvailable);
             const isStarted = started(event.dateTime);
             const disabled = isStarted || event.seatsAvailable === 0;
-            const badgeClass = CATEGORY_BADGE[event.category] ?? 'bg-slate-100 text-slate-900';
+            const badgeClass = CATEGORY_BADGE[event.category] ?? 'border border-evt-border bg-evt-surface text-evt-secondary';
 
             return (
               <div
                 key={event.id}
                 data-testid={`event-card-${event.id}`}
-                className={`rounded-xl border border-slate-200 bg-white p-4 shadow-sm ${
+                className={`rounded-xl border border-evt-border bg-evt-surface p-4 shadow-card ${
                   view === 'list' ? 'flex flex-col md:flex-row md:items-center md:gap-4' : ''
                 }`}
               >
+                <div className="h-1 w-full rounded-t-card bg-gradient-to-r from-evt-primary to-evt-accent mb-3" />
                 <div className="flex flex-col gap-2">
                   <span
                     data-testid={`category-badge-${event.id}`}
@@ -451,27 +452,27 @@ export function ExplorePage() {
                   >
                     {event.category}
                   </span>
-                  <h3 className="font-semibold text-slate-900">{event.name}</h3>
-                  <p className="text-slate-600">{event.venue}</p>
-                  <p className="text-slate-500 text-sm">{formatEventDate(event.dateTime)}</p>
+                  <h3 className="font-semibold text-evt-text">{event.name}</h3>
+                  <p className="text-evt-secondary">{event.venue}</p>
+                  <p className="text-evt-muted text-sm">{formatEventDate(event.dateTime)}</p>
                   <p
                     data-testid={`seats-${event.id}`}
                     className={`font-semibold ${seats.colorClass}`}
                   >
                     {seats.label}
                   </p>
-                  <p className="font-mono text-blue-600">{formatMoney(event.price)}</p>
+                  <p className="font-mono text-evt-accent">{formatMoney(event.price)}</p>
                 </div>
                 <div className="mt-3 md:mt-0">
                   {isStarted ? (
-                    <span className="text-sm text-red-600" data-testid={`started-${event.id}`}>
+                    <span className="text-sm text-red-400" data-testid={`started-${event.id}`}>
                       Started
                     </span>
                   ) : disabled ? (
                     <button
                       data-testid={`book-btn-${event.id}`}
                       disabled
-                      className="w-full py-2 rounded-md bg-slate-400 text-slate-600 font-medium cursor-not-allowed"
+                      className="w-full py-2 rounded-md bg-evt-border/50 text-evt-muted font-medium cursor-not-allowed"
                     >
                       Sold Out
                     </button>
@@ -479,7 +480,7 @@ export function ExplorePage() {
                     <button
                       data-testid={`book-btn-${event.id}`}
                       onClick={() => navigate(`/events/${event.id}`)}
-                      className="w-full py-2 rounded-md bg-blue-600 text-white font-medium hover:bg-blue-700 disabled:bg-slate-400"
+                      className="w-full py-2 rounded-md font-medium text-white transition-colors shadow-lg disabled:bg-evt-border/50 disabled:text-evt-muted disabled:cursor-not-allowed bg-gradient-to-r from-evt-primary to-evt-primary-hover hover:from-evt-primary-hover hover:to-evt-primary"
                     >
                       Book Now
                     </button>
@@ -489,7 +490,7 @@ export function ExplorePage() {
             );
           })}
           {ordered.length === 0 && !guardMessage && !error && (
-            <p data-testid="events-empty" className="text-slate-600 text-center pt-8">
+            <p data-testid="events-empty" className="text-evt-secondary text-center pt-8">
               No events match your filters.{' '}
               <button
                 data-testid="clear-filters"
@@ -505,7 +506,7 @@ export function ExplorePage() {
                     maxPrice: '',
                   })
                 }
-                className="text-blue-600 hover:underline font-medium"
+                className="text-evt-accent hover:underline font-medium"
               >
                 Clear filters
               </button>
