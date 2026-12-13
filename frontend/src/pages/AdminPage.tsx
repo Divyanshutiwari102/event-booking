@@ -150,23 +150,34 @@ export function AdminPage() {
 
   const cancelEdit = () => setEditing(null);
 
-  const setEditField = (key: keyof Event, value: string) => {
-    if (!editing) return;
-    setEditing((draft) => {
-      if (!draft) return null;
-      const next = { ...draft.draft } as Event;
-      if (key === 'price' || key === 'seatsAvailable') {
-        (next as any)[key] = Number(value);
-      } else if (key === 'dateTime') {
-        // datetime-local input has no timezone; send a proper ISO 8601 UTC
-        // string so the backend's @IsISO8601 validation accepts it.
-        (next as any)[key] = new Date(value).toISOString();
-      } else {
-        (next as any)[key] = value;
-      }
-      return { id: draft.id, draft: next };
-    });
-  };
+/**
+ * Converts an ISO 8601 UTC dateTime (as returned by the backend) to the
+ * `YYYY-MM-DDTHH:MM` local string a datetime-local input expects.
+ */
+const toLocalDateTime = (iso: string) => {
+  const d = new Date(iso);
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+};
+
+const setEditField = (key: keyof Event, value: string) => {
+  if (!editing) return;
+  setEditing((draft) => {
+    if (!draft) return null;
+    const next = { ...draft.draft } as Event;
+    if (key === 'price' || key === 'seatsAvailable') {
+      (next as any)[key] = Number(value);
+    } else if (key === 'dateTime') {
+      // Keep the raw local value from the datetime-local input. It is converted
+      // to an ISO 8601 UTC string only on save (see saveEdit), never on every
+      // keystroke, so the displayed value stays in local time.
+      (next as any)[key] = value;
+    } else {
+      (next as any)[key] = value;
+    }
+    return { id: draft.id, draft: next };
+  });
+};
 
   const saveEdit = async () => {
     if (!editing) return;
@@ -178,7 +189,7 @@ export function AdminPage() {
         eventCode: draft.eventCode,
         venue: draft.venue,
         category: draft.category,
-        dateTime: draft.dateTime,
+        dateTime: new Date(draft.dateTime).toISOString(),
         price: Number(draft.price),
         // seatsAvailable intentionally omitted: seats change only via
         // booking/cancelling/add-seats; UpdateEventDto rejects it with 400.
@@ -506,9 +517,10 @@ export function AdminPage() {
                       </button>
                       <button
                         data-testid={`btn-cancel-seats-${event.id}`}
-                        onClick={() =>
-                          setSeatDrafts((drafts) => { const next = { ...drafts }; delete next[event.id]; return next; })
-                        }
+                        onClick={() => {
+                          setSeatDrafts((drafts) => { const next = { ...drafts }; delete next[event.id]; return next; });
+                          setAddingSeats((s) => { const next = new Set(s); next.delete(event.id); return next; });
+                        }}
                         className="py-1.5 px-3 rounded-md text-xs font-medium text-evt-muted hover:text-evt-text"
                       >
                         Cancel
@@ -560,7 +572,7 @@ export function AdminPage() {
                       <input
                         data-testid={`edit-datetime-${event.id}`}
                         type="datetime-local"
-                        value={editing.draft.dateTime.slice(0, 16)}
+                        value={toLocalDateTime(editing.draft.dateTime)}
                         onChange={(e) => setEditField('dateTime', e.target.value)}
                         className="rounded-md border border-evt-border bg-evt-input text-evt-text px-2 py-1.5 text-xs focus:ring-2 focus:ring-evt-primary outline-none"
                       />
