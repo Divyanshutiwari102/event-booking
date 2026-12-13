@@ -208,6 +208,26 @@ describe('AdminPage', () => {
     expect(screen.queryByTestId('stat-total-bookings')).toBeNull();
   });
 
+  it('shows Add seats, Edit and Delete on every row (visible, not hidden on mobile)', async () => {
+    (client.get as any).mockResolvedValueOnce({ data: [baseEvent] });
+
+    renderAdmin();
+    await waitFor(() => expect(screen.getByTestId('event-row-ev1')).toBeInTheDocument());
+
+    const addSeats = screen.getByTestId('btn-add-seats-ev1');
+    const edit = screen.getByTestId('btn-edit-ev1');
+    const del = screen.getByTestId('btn-delete-ev1');
+
+    expect(addSeats).toBeInTheDocument();
+    expect(edit).toBeInTheDocument();
+    expect(del).toBeInTheDocument();
+    // None of the action buttons may carry the `hidden` utility on any
+    // breakpoint — they must be visible and usable at 390px too.
+    expect(addSeats.classList.contains('hidden')).toBe(false);
+    expect(edit.classList.contains('hidden')).toBe(false);
+    expect(del.classList.contains('hidden')).toBe(false);
+  });
+
   it('deletes an event on confirm and shows a toast', async () => {
     (client.get as any).mockResolvedValueOnce({ data: [baseEvent] });
     (client.delete as any).mockResolvedValueOnce({});
