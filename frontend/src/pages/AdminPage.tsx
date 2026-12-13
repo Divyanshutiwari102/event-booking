@@ -250,9 +250,6 @@ export function AdminPage() {
     return (
       <div data-testid="admin-page" className="min-h-screen bg-evt-bg px-4 py-16">
         <div className="max-w-3xl mx-auto">
-          <h2 data-testid="admin-heading" className="text-2xl font-bold text-evt-text mb-6">
-            Admin Dashboard
-          </h2>
           <p data-testid="admin-loading" className="text-evt-secondary">
             Loading events…
           </p>
