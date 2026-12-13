@@ -64,7 +64,7 @@ export function EventsPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen p-4 text-center text-slate-600">
+      <div className="min-h-screen bg-evt-bg p-4 text-center text-evt-secondary">
         Loading events…
       </div>
     );
@@ -72,8 +72,8 @@ export function EventsPage() {
 
   if (error) {
     return (
-      <div className="min-h-screen p-4 text-center">
-        <p data-testid="events-error" className="text-red-600">
+      <div className="min-h-screen bg-evt-bg p-4 text-center">
+        <p data-testid="events-error" className="text-red-400">
           {error}
         </p>
       </div>
@@ -86,8 +86,8 @@ export function EventsPage() {
 
   if (ordered.length === 0) {
     return (
-      <div className="min-h-screen p-4 text-center">
-        <p data-testid="events-empty" className="text-slate-600">
+      <div className="min-h-screen bg-evt-bg p-4 text-center">
+        <p data-testid="events-empty" className="text-evt-secondary">
           No upcoming events.
         </p>
       </div>
@@ -96,32 +96,32 @@ export function EventsPage() {
 
   return (
     <div className="max-w-6xl mx-auto p-4">
-      <h2 className="text-2xl font-bold text-slate-900 mb-6">Upcoming events</h2>
+      <h2 className="text-2xl font-bold text-evt-text mb-6">Upcoming events</h2>
       <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
         {ordered.map((event) => (
           <div
             key={event.id}
             data-testid={`event-card-${event.id}`}
-            className="bg-white p-6 rounded-xl shadow-sm border border-slate-200"
+            className="bg-evt-surface p-6 rounded-card shadow-card border border-evt-border"
           >
-            <h3 className="text-lg font-bold">{event.name}</h3>
-            <p className="text-slate-600">{event.venue}</p>
-            <p className="text-slate-600">{event.category}</p>
-            <p className="text-sm text-slate-500">{event.dateTime}</p>
-            <p className="font-mono text-blue-700">₹{event.price.toFixed(2)}</p>
-            <p className="text-slate-600">Seats left: {event.seatsAvailable}</p>
+            <h3 className="text-lg font-bold text-evt-text">{event.name}</h3>
+            <p className="text-evt-secondary">{event.venue}</p>
+            <p className="text-evt-secondary">{event.category}</p>
+            <p className="text-sm text-evt-muted">{event.dateTime}</p>
+            <p className="font-mono text-evt-accent">₹{event.price.toFixed(2)}</p>
+            <p className="text-evt-secondary">Seats left: {event.seatsAvailable}</p>
             <button
               data-testid={`book-btn-${event.id}`}
               onClick={() => book(event.id)}
               disabled={!!bookResult[event.id]}
-              className="mt-3 py-2 rounded-md bg-blue-600 text-white font-medium disabled:bg-slate-400"
+              className="mt-3 py-2 rounded-md font-medium text-white transition-colors disabled:bg-evt-border/50 disabled:text-evt-muted disabled:cursor-not-allowed bg-gradient-to-r from-evt-primary to-evt-primary-hover hover:from-evt-primary-hover hover:to-evt-primary"
             >
               Book
             </button>
             {bookResult[event.id] && (
               <p
                 data-testid={`book-result-${event.id}`}
-                className={`mt-2 text-sm ${bookResult[event.id].startsWith('Booked') ? 'text-green-700' : 'text-red-600'}`}
+                className={`mt-2 text-sm ${bookResult[event.id].startsWith('Booked') ? 'text-green-400' : 'text-red-400'}`}
               >
                 {bookResult[event.id]}
               </p>
