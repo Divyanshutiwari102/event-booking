@@ -1,4 +1,4 @@
-import { Routes, Route } from 'react-router-dom';
+import { Navigate, Routes, Route } from 'react-router-dom';
 import { Layout } from './components/Layout';
 import { ProtectedRoute } from './auth/ProtectedRoute';
 import { AdminRoute } from './auth/AdminRoute';
@@ -34,6 +34,10 @@ export default function App() {
             </ProtectedRoute>
           }
         />
+        {/* Defensive redirect: the API path /events/search must never be a
+            browser route, else it would match /events/:id with id="search" and
+            render "This event is not available." */}
+        <Route path="events/search" element={<Navigate to="/events" replace />} />
         <Route
           path="events/:id"
           element={

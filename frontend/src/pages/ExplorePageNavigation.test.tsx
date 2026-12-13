@@ -1,5 +1,12 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom';
+import {
+  MemoryRouter,
+  Navigate,
+  Route,
+  Routes,
+  useLocation,
+} from 'react-router-dom';
+import React from 'react';
 import { vi } from 'vitest';
 import { ExplorePage } from './ExplorePage';
 import { AuthProvider } from '../auth/AuthContext';
@@ -38,6 +45,7 @@ function renderExplore(initialPath = '/events') {
         <LocationDisplay />
         <Routes>
           <Route path="/events" element={<ExplorePage />} />
+          <Route path="/events/search" element={<Navigate to="/events" replace />} />
           <Route path="/events/:id" element={<div data-testid="details-page" />} />
         </Routes>
       </AuthProvider>
@@ -171,6 +179,41 @@ describe('ExplorePage: browser URL stays on /events when filters change', () => 
     await waitFor(() =>
       expect(client.get).toHaveBeenLastCalledWith('/events/search?category=conference'),
     );
+    expect(screen.getByText(/Explore Events/)).toBeInTheDocument();
+    expect(screen.queryByTestId('details-page')).toBeNull();
+  });
+
+  it('opening /events/search redirects to /events', async () => {
+    renderExplore('/events/search');
+    await waitFor(() => expect(locationParts().pathname).toBe('/events'));
+    expect(locationParts().search).toBe('');
+    expect(screen.getByText(/Explore Events/)).toBeInTheDocument();
+    expect(screen.queryByTestId('details-page')).toBeNull();
+  });
+
+  it('keeps the URL at /events under StrictMode when typing the name filter', async () => {
+    localStorage.setItem('event_booking_token', 'tok-abc');
+    localStorage.setItem('event_booking_user', JSON.stringify(userFixture));
+    render(
+      <MemoryRouter initialEntries={['/events']}>
+        <AuthProvider>
+          <LocationDisplay />
+          <React.StrictMode>
+            <Routes>
+              <Route path="/events" element={<ExplorePage />} />
+              <Route
+                path="/events/:id"
+                element={<div data-testid="details-page" />}
+              />
+            </Routes>
+          </React.StrictMode>
+        </AuthProvider>
+      </MemoryRouter>,
+    );
+    await waitFor(() => screen.getByTestId('filters-card'));
+    fireEvent.change(screen.getByTestId('filter-name'), { target: { value: 'Jazz' } });
+    await waitFor(() => expect(locationParts().pathname).toBe('/events'));
+    expect(locationParts().search).toBe('?name=Jazz');
     expect(screen.getByText(/Explore Events/)).toBeInTheDocument();
     expect(screen.queryByTestId('details-page')).toBeNull();
   });
