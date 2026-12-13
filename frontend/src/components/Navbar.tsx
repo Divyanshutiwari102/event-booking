@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 
 const DESKTOP_LINKS = [
@@ -7,7 +7,8 @@ const DESKTOP_LINKS = [
   { to: '/events', label: 'Explore Events', testid: 'nav-explore' },
 ];
 
-const navLink = 'text-sm text-evt-secondary hover:text-evt-text transition-colors';
+const navLinkBase =
+  'text-sm text-evt-secondary hover:text-evt-text transition-colors';
 const buttonBase =
   'text-sm font-medium rounded-md px-3 py-1.5 transition-colors hover:bg-blue-700';
 const primaryButton = `${buttonBase} bg-evt-primary text-white`;
@@ -15,12 +16,15 @@ const primaryButton = `${buttonBase} bg-evt-primary text-white`;
 export function Navbar() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const location = useLocation();
   const [open, setOpen] = useState(false);
 
   const handleLogout = () => {
     logout();
     navigate('/login');
   };
+
+  const isActive = (to: string) => location.pathname === to;
 
   const authedMobileLinks = (
     <>
@@ -29,7 +33,9 @@ export function Navbar() {
           key={link.to}
           to={link.to}
           onClick={() => setOpen(false)}
-          className="block text-sm text-evt-secondary hover:text-evt-text"
+          className={`block text-sm transition-colors ${
+            isActive(link.to) ? 'text-evt-accent font-medium' : 'text-evt-secondary'
+          }`}
         >
           {link.label}
         </Link>
@@ -37,7 +43,9 @@ export function Navbar() {
       <Link
         to="/bookings"
         onClick={() => setOpen(false)}
-        className="block text-sm text-evt-secondary hover:text-evt-text"
+        className={`block text-sm transition-colors ${
+          isActive('/bookings') ? 'text-evt-accent font-medium' : 'text-evt-secondary'
+        }`}
       >
         My Bookings
       </Link>
@@ -45,7 +53,9 @@ export function Navbar() {
         <Link
           to="/admin"
           onClick={() => setOpen(false)}
-          className="block text-sm text-evt-secondary hover:text-evt-text"
+          className={`block text-sm transition-colors ${
+            isActive('/admin') ? 'text-evt-accent font-medium' : 'text-evt-secondary'
+          }`}
         >
           Admin Dashboard
         </Link>
@@ -81,7 +91,7 @@ export function Navbar() {
         <Link
           to="/"
           data-testid="navbar-brand"
-          className="font-bold text-xl tracking-tight text-evt-text"
+          className="font-bold text-xl tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-evt-primary via-evt-accent to-evt-primary-hover"
         >
           EVENTIFY
         </Link>
@@ -91,7 +101,11 @@ export function Navbar() {
               key={link.to}
               to={link.to}
               data-testid={link.testid}
-              className={navLink}
+              className={`${
+                isActive(link.to)
+                  ? 'text-evt-accent font-medium'
+                  : navLinkBase
+              }`}
             >
               {link.label}
             </Link>
@@ -101,12 +115,24 @@ export function Navbar() {
               <Link
                 to="/bookings"
                 data-testid="nav-bookings"
-                className={navLink}
+                className={`${
+                  isActive('/bookings')
+                    ? 'text-evt-accent font-medium'
+                    : navLinkBase
+                }`}
               >
                 My Bookings
               </Link>
               {user.role === 'ADMIN' && (
-                <Link to="/admin" data-testid="nav-admin" className={navLink}>
+                <Link
+                  to="/admin"
+                  data-testid="nav-admin"
+                  className={`${
+                    isActive('/admin')
+                      ? 'text-evt-accent font-medium'
+                      : navLinkBase
+                  }`}
+                >
                   Admin Dashboard
                 </Link>
               )}
@@ -125,7 +151,7 @@ export function Navbar() {
               <Link
                 to="/register"
                 data-testid="btn-register"
-                className={navLink}
+                className={navLinkBase}
               >
                 Sign Up
               </Link>
