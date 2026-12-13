@@ -243,7 +243,7 @@ describe('AdminPage', () => {
 
     fireEvent.click(screen.getByTestId('btn-edit-ev1'));
 
-    const input = screen.getByTestId('edit-datetime-ev1');
+    const input = screen.getByTestId('edit-datetime-ev1') as HTMLInputElement;
     expect(input).toBeInTheDocument();
     expect(input.value).toBe(localDateTime(baseEvent.dateTime));
   });
