@@ -13,7 +13,7 @@ vi.mock('../api/client', () => ({
   setOnUnauthorized: vi.fn(),
 }));
 
-const userFixture = { id: 'u1', email: 'a@b.com', name: 'Ada', role: 'USER' as const };
+const userFixture = { id: 'u1', email: 'ada@example.test', name: 'Ada Lovelace', role: 'USER' as const };
 
 const baseEvent = {
   id: 'e1',
@@ -23,13 +23,16 @@ const baseEvent = {
   dateTime: '2026-12-20T19:00:00.000Z',
 };
 
-const bookingFixture = (overrides: Partial<Booking> = {}) => ({
+const bookingFixture = (overrides: Partial<Booking> = {}): Booking => ({
   id: 'b1',
+  eventId: 'e1',
   event: { ...baseEvent },
   tickets: 2,
-  total: 500,
-  status: 'confirmed',
-  createdAt: '2026-12-13T10:00:00.000Z',
+  unitPrice: 250,
+  totalPrice: 500,
+  status: 'CONFIRMED' as const,
+  bookedAt: '2026-12-13T10:00:00.000Z',
+  cancellable: true,
   ...overrides,
 });
 
@@ -71,33 +74,43 @@ describe('BookingsPage', () => {
     expect(client.get).toHaveBeenCalledWith('/bookings/me');
   });
 
-  it('shows empty state with a Browse events link when there are no bookings', async () => {
+  it('shows welcome card, stat cards and empty state when there are no bookings', async () => {
     (client.get as any).mockResolvedValueOnce({ data: [] });
     renderBookings();
     await waitFor(() => expect(screen.getByTestId('bookings-empty')).toBeInTheDocument());
-    expect(screen.getByTestId('bookings-count')).toHaveTextContent('You have 0 booking(s)');
+
+    expect(screen.getByTestId('welcome-card')).toHaveTextContent(/Welcome back, Ada Lovelace/);
+    expect(screen.getByTestId('welcome-card')).toHaveTextContent('ada@example.test');
+    expect(screen.getByTestId('stat-total-bookings')).toHaveTextContent('0');
+    expect(screen.getByTestId('stat-upcoming-events')).toHaveTextContent('0');
+    expect(screen.getByTestId('stat-recent-activity')).toHaveTextContent(/No recent bookings/);
     expect(screen.getByTestId('bookings-empty')).toHaveTextContent(/No bookings yet/);
-    expect(screen.queryByTestId('btn-cancel-')).toBeNull();
+    const findMore = screen.getByTestId('find-more-events') as HTMLAnchorElement;
+    expect(findMore.href).toContain('/events');
   });
 
-  it('lists bookings and cancels one on confirm (optimistic removal + toast)', async () => {
-    (client.get as any).mockResolvedValueOnce({ data: [bookingFixture()] });
-    (client.post as any).mockResolvedValueOnce({});
+  it('lists confirmed bookings and cancels one on confirm (reloads the list from the backend)', async () => {
+    const cancelled = bookingFixture({ status: 'CANCELLED' as const, cancellable: false });
+    (client.get as any)
+      .mockResolvedValueOnce({ data: [bookingFixture()] })
+      .mockResolvedValueOnce({ data: [cancelled] });
 
     renderBookings();
     await waitFor(() => expect(screen.getByTestId('booking-row-b1')).toBeInTheDocument());
-    expect(screen.getByTestId('bookings-count')).toHaveTextContent('You have 1 booking(s)');
-    expect(screen.getByTestId('booking-row-b1')).toHaveTextContent('Jazz Night');
-    expect(screen.getByTestId('booking-row-b1')).toHaveTextContent('BKG-B1');
-    expect(screen.getByTestId('btn-cancel-b1')).toBeInTheDocument();
+    expect(screen.getByTestId('booking-status-b1')).toHaveTextContent('CONFIRMED');
+    expect(screen.getByTestId('btn-cancel-b1')).toHaveTextContent('Cancel Booking');
+    expect(screen.getByTestId('booking-total-b1')).toHaveTextContent('₹500.00');
 
     fireEvent.click(screen.getByTestId('btn-cancel-b1'));
     expect(screen.getByTestId('cancel-confirm-yes')).toBeInTheDocument();
-    expect(screen.getByTestId('cancel-confirm-no')).toBeInTheDocument();
-
     fireEvent.click(screen.getByTestId('cancel-confirm-yes'));
+
     await waitFor(() => expect(client.post).toHaveBeenCalledWith('/bookings/b1/cancel'));
-    await waitFor(() => expect(screen.queryByTestId('booking-row-b1')).toBeNull());
+    // The list is re-loaded from GET /bookings/me after cancellation.
+    await waitFor(() => expect(client.get).toHaveBeenCalledTimes(2));
+    expect((client.get as any).mock.calls.at(-1)?.[0]).toBe('/bookings/me');
+    await waitFor(() => expect(screen.getByTestId('booking-status-b1')).toHaveTextContent('CANCELLED'));
+    expect(screen.queryByTestId('btn-cancel-b1')).toBeNull();
     await waitFor(() =>
       expect(screen.getByTestId('toast-success')).toHaveTextContent('Booking cancelled'),
     );
@@ -105,7 +118,6 @@ describe('BookingsPage', () => {
 
   it('dismisses the confirm dialog without cancelling when No is clicked', async () => {
     (client.get as any).mockResolvedValueOnce({ data: [bookingFixture()] });
-    (client.post as any).mockResolvedValueOnce({});
 
     renderBookings();
     await waitFor(() => expect(screen.getByTestId('booking-row-b1')).toBeInTheDocument());
@@ -130,5 +142,48 @@ describe('BookingsPage', () => {
     // Row remains and cancel button is re-enabled.
     expect(screen.getByTestId('booking-row-b1')).toBeInTheDocument();
     expect(screen.getByTestId('btn-cancel-b1')).not.toBeDisabled();
+  });
+
+  it('shows a cancelled booking with a Cancelled badge and no cancel button', async () => {
+    (client.get as any).mockResolvedValueOnce({
+      data: [bookingFixture({ status: 'CANCELLED' as const, cancellable: false })],
+    });
+
+    renderBookings();
+    await waitFor(() => expect(screen.getByTestId('booking-row-b1')).toBeInTheDocument());
+    expect(screen.getByTestId('booking-status-b1')).toHaveTextContent('CANCELLED');
+    expect(screen.queryByTestId('btn-cancel-b1')).toBeNull();
+  });
+
+  it('shows stat totals across the booking list', async () => {
+    const cancelledButRecent = bookingFixture({
+      id: 'b2',
+      status: 'CANCELLED' as const,
+      cancellable: false,
+      tickets: 1,
+      totalPrice: 250,
+      bookedAt: '2026-12-11T09:00:00.000Z',
+    });
+    (client.get as any).mockResolvedValueOnce({
+      data: [bookingFixture(), cancelledButRecent],
+    });
+
+    renderBookings();
+    await waitFor(() => expect(screen.getByTestId('stat-total-bookings')).toHaveTextContent('2'));
+    await waitFor(() => expect(screen.getByTestId('stat-upcoming-events')).toHaveTextContent('1'));
+    await waitFor(() =>
+      expect(screen.getByTestId('stat-recent-activity')).toHaveTextContent('Booked 2 tickets'),
+    );
+    expect(screen.getByTestId('stat-recent-activity')).toHaveTextContent('BKG-B1');
+  });
+
+  it('disabled Cancel Booking button when the booking is not cancellable', async () => {
+    (client.get as any).mockResolvedValueOnce({
+      data: [bookingFixture({ cancellable: false })],
+    });
+
+    renderBookings();
+    await waitFor(() => expect(screen.getByTestId('booking-row-b1')).toBeInTheDocument());
+    expect(screen.getByTestId('btn-cancel-b1')).toBeDisabled();
   });
 });
