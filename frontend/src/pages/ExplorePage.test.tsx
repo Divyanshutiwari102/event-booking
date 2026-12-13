@@ -1,4 +1,5 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { StrictMode } from 'react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { vi } from 'vitest';
 import { ExplorePage } from './ExplorePage';
@@ -24,6 +25,9 @@ vi.mock('react-router-dom', async (importOriginal) => {
   return {
     ...actual,
     useNavigate: () => navigateMock!,
+    // provideSearchParams() is never written to by ExplorePage; it only reads
+    // the initial query, so an empty read-only search params is sufficient.
+    useSearchParams: () => [new URLSearchParams(), vi.fn()],
   };
 });
 
@@ -287,5 +291,95 @@ describe('ExplorePage', () => {
     await waitFor(() => expect(screen.getByTestId('event-card-e9')).toBeInTheDocument());
     expect(screen.getByTestId('event-card-e9')).toHaveTextContent('Started');
     expect(screen.queryByTestId('book-btn-e9')).toBeNull();
+  });
+
+  it('wraps the page in <main className="w-full">', async () => {
+    (client.get as any).mockResolvedValueOnce({ data: [eventFixture()] });
+
+    renderExplore();
+
+    await waitFor(() => expect(screen.getByTestId('event-card-e1')).toBeInTheDocument());
+    expect(document.querySelector('main')).toHaveClass('w-full');
+  });
+
+  it('loads events under React StrictMode instead of staying stuck on skeletons', async () => {
+    // StrictMode runs an effect's cleanup and then the effect again while the
+    // component stays mounted. The mounted guard is only ever flipped to
+    // `false`, so once the cleanup ran, every later runSearch bails and the
+    // page stays on skeletons forever. MemoryRouter suppresses the StrictMode
+    // re-run in this environment, so the router hooks are stubbed directly.
+    (client.get as any).mockResolvedValue({ data: [eventFixture()] });
+
+    render(<StrictMode><ExplorePage /></StrictMode>);
+
+    await waitFor(() => expect(screen.getByTestId('event-card-e1')).toBeInTheDocument());
+  });
+
+  it('keeps filter input mounted and results visible while a re-search debounces', async () => {
+    (client.get as any).mockResolvedValue({ data: [eventFixture()] });
+
+    renderExplore();
+    await waitFor(() => expect(screen.getByTestId('event-card-e1')).toBeInTheDocument());
+
+    const nameInput = screen.getByTestId('filter-name');
+    fireEvent.change(nameInput, { target: { value: 'rock' } });
+    expect(nameInput.value).toBe('rock'); // controlled input stays usable after the re-render
+
+    // Let the 400 ms debounce fire.
+    await new Promise((resolve) => setTimeout(resolve, 500));
+
+    // Bug (c): without the fix, full-page skeletons reappear and unmount the input.
+    expect(screen.queryByTestId('filter-name')).not.toBeNull();
+    expect(screen.getByTestId('event-card-e1')).toBeInTheDocument();
+    expect(screen.queryByTestId('skeleton')).toBeNull();
+  });
+
+  it('re-renders on clock ticks so an event that starts shows "Started"', async () => {
+    vi.useFakeTimers();
+
+    const now = new Date('2026-12-20T18:50:00.000Z');
+    vi.setSystemTime(now);
+    const startsAt = new Date(now.getTime() + 10 * 60_000).toISOString(); // 19:00
+
+    (client.get as any).mockResolvedValueOnce({
+      data: [eventFixture({ id: 'e1', dateTime: startsAt })],
+    });
+
+    renderExplore();
+    await act(async () => {}); // flush initial-load state updates
+
+    expect(screen.getByTestId('book-btn-e1')).toBeInTheDocument();
+    expect(screen.queryByTestId(`started-e1`)).toBeNull();
+
+    // Tick once: still before the start time, nothing changes.
+    vi.advanceTimersByTime(30_000);
+    await act(async () => {});
+    expect(screen.getByTestId('book-btn-e1')).toBeInTheDocument();
+
+    // Jump the clock past the start time and tick again.
+    vi.setSystemTime(new Date(now.getTime() + 20 * 60_000)); // 19:10
+    vi.advanceTimersByTime(30_000);
+    await act(async () => {});
+
+    expect(screen.getByTestId(`started-e1`)).toBeInTheDocument();
+    expect(screen.queryByTestId('book-btn-e1')).toBeNull();
+
+    vi.useRealTimers();
+  });
+
+  it('applies grid in grid view and flex (not both) in list view', async () => {
+    (client.get as any).mockResolvedValueOnce({ data: [eventFixture()] });
+
+    renderExplore();
+    await waitFor(() => expect(screen.getByTestId('event-card-e1')).toBeInTheDocument());
+
+    const gridContainer = screen.getByTestId('event-card-e1').parentElement as HTMLElement;
+    expect(gridContainer.classList.contains('grid')).toBe(true);
+    expect(gridContainer.classList.contains('flex')).toBe(false);
+
+    fireEvent.click(screen.getByTestId('view-list'));
+    const listContainer = screen.getByTestId('event-card-e1').parentElement as HTMLElement;
+    expect(listContainer.classList.contains('flex')).toBe(true);
+    expect(listContainer.classList.contains('grid')).toBe(false);
   });
 });
