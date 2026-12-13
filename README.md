@@ -177,7 +177,7 @@ The assessment PDF is the source of truth.
 ## Known gaps
 
 - **Admin screenshots:** the saved desktop and mobile Admin captures are blank, so they are not shown above.
-- **Missing commit trailers:** 14 commits on `main` have no `Co-authored-by` trailer, which CLAUDE.md rule 5 requires for AI-assisted commits.
+- **Missing commit trailers:** 19 commits on `main` have no `Co-authored-by` trailer, which CLAUDE.md rule 5 requires for AI-assisted commits.
 - **Wrong model name in commit trailers:** 149 commits name Claude Opus 4.8. The session logs in `prompts/` record the model as `nvidia/nemotron-3.5-super-vl-120b-a12b`. The trailer text came from my own prompts, which named the wrong model. History on `main` has been left as it is.
 
 ## My AI Usage
