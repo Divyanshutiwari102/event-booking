@@ -475,7 +475,7 @@ export function AdminPage() {
                       setAddingSeats((s) => new Set([...s, event.id]));
                     }}
                     disabled={isAdding || evStarted}
-                    className="hidden sm:block py-1.5 px-3 rounded-md text-xs font-medium border border-evt-border text-evt-secondary hover:bg-evt-input disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="py-1.5 px-3 rounded-md text-xs font-medium border border-evt-border text-evt-secondary hover:bg-evt-input disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     {isAdding ? 'Adding…' : 'Add seats'}
                   </button>
@@ -514,7 +514,7 @@ export function AdminPage() {
                     data-testid={`btn-edit-${event.id}`}
                     onClick={() => startEdit(event)}
                     disabled={isEditing || saving.has(event.id)}
-                    className="hidden sm:block py-1.5 px-3 rounded-md text-xs font-medium border border-evt-border text-evt-secondary hover:bg-evt-input disabled:opacity-50 disabled:cursor-not-allowed"
+                    className="py-1.5 px-3 rounded-md text-xs font-medium border border-evt-border text-evt-secondary hover:bg-evt-input disabled:opacity-50 disabled:cursor-not-allowed"
                   >
                     Edit
                   </button>
@@ -568,7 +568,7 @@ export function AdminPage() {
                       data-testid={`btn-delete-${event.id}`}
                       onClick={() => requestDelete(event.id)}
                       disabled={isDeleting}
-                      className="hidden sm:block py-1.5 px-3 rounded-md text-xs font-medium border border-evt-border text-red-400 hover:bg-red-900/30 disabled:opacity-50 disabled:cursor-not-allowed"
+                      className="py-1.5 px-3 rounded-md text-xs font-medium border border-evt-border text-red-400 hover:bg-red-900/30 disabled:opacity-50 disabled:cursor-not-allowed"
                     >
                       Delete
                     </button>
