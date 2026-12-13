@@ -5,24 +5,27 @@ export default {
     extend: {
       colors: {
         evt: {
-          bg: '#0f172a',          // slate-900 — page background
-          surface: '#ffffff',     // cards / sheets
-          border: '#334155',      // slate-700 — borders on dark pages
-          text: '#f8fafc',        // slate-50 — headings
-          secondary: '#94a3b8',   // slate-400 — body text
-          muted: '#64748b',       // slate-500 — auxiliary text
-          primary: '#2563eb',     // blue-600 — brand buttons / links
-          'primary-hover': '#1d4ed8', // blue-700 — hovered brand buttons
+          bg: '#0F131D',        // page background
+          surface: '#171B26',   // cards / sheets
+          input: '#1C1F2A',     // form inputs
+          raised: '#262A35',    // raised surfaces
+          border: '#2A303D',    // borders on dark pages
+          text: '#DFE2F1',      // headings / primary text
+          secondary: '#CCC3D8', // body text
+          muted: '#8A8FA8',     // auxiliary text
+          accent: '#D2BBFF',    // active links / accent highlights
+          primary: '#7C3AED',   // gradient start / brand
+          'primary-hover': '#5B21B6',
         },
         seats: {
-          plenty: '#16a34a',   // green-600 — more than 20 seats left
-          low: '#d97706',      // orange-600 — 1 to 20 seats left
-          'sold-out': '#dc2626', // red-600 — no seats left
+          plenty: '#10B981', // green — more than 20 seats left
+          low: '#F59E0B',    // orange — 1 to 20 seats left
+          'sold-out': '#EF4444', // red — no seats left
         },
       },
       fontFamily: {
         sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        mono: ['ui-monospace', 'monospace'],
+        mono: ['"Spline Sans Mono"', 'ui-monospace', 'monospace'],
       },
       borderRadius: {
         card: '0.75rem',  // cards / sheets

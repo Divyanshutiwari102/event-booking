@@ -7,30 +7,28 @@
  * tailwind.config.js). Prefer the Tailwind classes (`evt-*`, `seats-*`,
  * `rounded-card`) over these variables; the variables live here so any
  * non-Tailwind consumer (e.g. inline styles) stays in sync.
+ *
+ * Dark mode palette: bg #0F131D, cards #171B26, inputs #1C1F2A, raised
+ * #262A35, text #DFE2F1, secondary #CCC3D8, accent #D2BBFF, buttons
+ * gradient #7C3AED → #2563EB, success #10B981, warning #F59E0B.
  */
 @layer base {
   :root {
-    --evt-bg: #0f172a;
-    --evt-surface: #ffffff;
-    --evt-border: #334155;
-    --evt-text: #f8fafc;
-    --evt-secondary: #94a3b8;
-    --evt-muted: #64748b;
-    --evt-primary: #2563eb;
-    --evt-primary-hover: #1d4ed8;
+    --evt-bg: #0F131D;
+    --evt-surface: #171B26;
+    --evt-input: #1C1F2A;
+    --evt-raised: #262A35;
+    --evt-border: #2A303D;
+    --evt-text: #DFE2F1;
+    --evt-secondary: #CCC3D8;
+    --evt-muted: #8A8FA8;
+    --evt-accent: #D2BBFF;
+    --evt-primary: #7C3AED;
+    --evt-primary-hover: #5B21B6;
 
-    --evt-seats-plenty: #16a34a;
-    --evt-seats-low: #d97706;
-    --evt-seats-sold-out: #dc2626;
-
-    --evt-badge-concert-bg: #ede9fe;
-    --evt-badge-concert-text: #581c87;
-    --evt-badge-conference-bg: #dbeafe;
-    --evt-badge-conference-text: #1e3a8a;
-    --evt-badge-sports-bg: #dcfce7;
-    --evt-badge-sports-text: #14532d;
-    --evt-badge-theatre-bg: #fff1f2;
-    --evt-badge-theatre-text: #881337;
+    --evt-seats-plenty: #10B981;
+    --evt-seats-low: #F59E0B;
+    --evt-seats-sold-out: #EF4444;
   }
 }
 
