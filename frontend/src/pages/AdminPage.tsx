@@ -123,7 +123,7 @@ export function AdminPage() {
         eventCode: create.eventCode,
         venue: create.venue,
         category: create.category,
-        dateTime: create.dateTime,
+        dateTime: create.dateTime ? new Date(create.dateTime).toISOString() : create.dateTime,
         price: Number(create.price),
         seatsAvailable: Number(create.seatsAvailable),
       });
@@ -155,7 +155,15 @@ export function AdminPage() {
     setEditing((draft) => {
       if (!draft) return null;
       const next = { ...draft.draft } as Event;
-      (next as any)[key] = key === 'price' || key === 'seatsAvailable' ? Number(value) : value;
+      if (key === 'price' || key === 'seatsAvailable') {
+        (next as any)[key] = Number(value);
+      } else if (key === 'dateTime') {
+        // datetime-local input has no timezone; send a proper ISO 8601 UTC
+        // string so the backend's @IsISO8601 validation accepts it.
+        (next as any)[key] = new Date(value).toISOString();
+      } else {
+        (next as any)[key] = value;
+      }
       return { id: draft.id, draft: next };
     });
   };
@@ -334,7 +342,7 @@ export function AdminPage() {
                 className="w-full rounded-md border border-evt-border bg-evt-input text-evt-text px-3 py-2 focus:ring-2 focus:ring-evt-primary outline-none"
               >
                 {CATEGORIES.map((c) => (
-                  <option key={c} value={c}>
+                  <option key={c} value={c.toLowerCase()}>
                     {c}
                   </option>
                 ))}
@@ -520,6 +528,12 @@ export function AdminPage() {
                   {isEditing ? (
                     <div className="grid gap-2 md:grid-cols-4 w-full sm:w-auto">
                       <input
+                        data-testid={`edit-event-code-${event.id}`}
+                        value={editing.draft.eventCode}
+                        onChange={(e) => setEditField('eventCode', e.target.value)}
+                        className="rounded-md border border-evt-border bg-evt-input text-evt-text px-2 py-1.5 text-xs focus:ring-2 focus:ring-evt-primary outline-none"
+                      />
+                      <input
                         data-testid={`edit-name-${event.id}`}
                         value={editing.draft.name}
                         onChange={(e) => setEditField('name', e.target.value)}
@@ -538,11 +552,27 @@ export function AdminPage() {
                         className="rounded-md border border-evt-border bg-evt-input text-evt-text px-2 py-1.5 text-xs focus:ring-2 focus:ring-evt-primary outline-none"
                       >
                         {CATEGORIES.map((c) => (
-                          <option key={c} value={c}>
+                          <option key={c} value={c.toLowerCase()}>
                             {c}
                           </option>
                         ))}
                       </select>
+                      <input
+                        data-testid={`edit-datetime-${event.id}`}
+                        type="datetime-local"
+                        value={editing.draft.dateTime.slice(0, 16)}
+                        onChange={(e) => setEditField('dateTime', e.target.value)}
+                        className="rounded-md border border-evt-border bg-evt-input text-evt-text px-2 py-1.5 text-xs focus:ring-2 focus:ring-evt-primary outline-none"
+                      />
+                      <input
+                        data-testid={`edit-price-${event.id}`}
+                        type="number"
+                        step="0.01"
+                        min="0"
+                        value={editing.draft.price}
+                        onChange={(e) => setEditField('price', e.target.value)}
+                        className="rounded-md border border-evt-border bg-evt-input text-evt-text px-2 py-1.5 text-xs focus:ring-2 focus:ring-evt-primary outline-none"
+                      />
                       <div className="flex gap-2">
                         <button
                           data-testid={`btn-save-${event.id}`}

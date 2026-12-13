@@ -105,7 +105,7 @@ describe('AdminPage', () => {
     fireEvent.change(screen.getByTestId('create-name'), { target: { value: 'Jazz Night' } });
     fireEvent.change(screen.getByTestId('create-event-code'), { target: { value: 'EVT-1' } });
     fireEvent.change(screen.getByTestId('create-venue'), { target: { value: 'The Hall, Mumbai' } });
-    fireEvent.change(screen.getByTestId('create-category'), { target: { value: 'Concert' } });
+    fireEvent.change(screen.getByTestId('create-category'), { target: { value: 'concert' } });
     fireEvent.change(screen.getByTestId('create-datetime'), { target: { value: '2026-12-20T19:00' } });
     fireEvent.change(screen.getByTestId('create-price'), { target: { value: '500' } });
     fireEvent.change(screen.getByTestId('create-seats'), { target: { value: '8' } });
@@ -117,8 +117,8 @@ describe('AdminPage', () => {
         name: 'Jazz Night',
         eventCode: 'EVT-1',
         venue: 'The Hall, Mumbai',
-        category: 'Concert',
-        dateTime: '2026-12-20T19:00',
+        category: 'concert',
+        dateTime: new Date('2026-12-20T19:00').toISOString(),
         price: 500,
         seatsAvailable: 8,
       }),
