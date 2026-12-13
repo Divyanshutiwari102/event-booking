@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatMoney, formatEventDate } from './format';
+import { formatDateShort, formatEventDate, formatMoney } from './format';
 
 describe('formatMoney', () => {
   it('formats whole rupees with the ₹ symbol and two decimals', () => {
@@ -39,5 +39,18 @@ describe('formatEventDate', () => {
     const a = formatEventDate('2026-12-15T19:00:00.000Z').split(' · ')[0];
     const b = formatEventDate('2026-12-16T19:00:00.000Z').split(' · ')[0];
     expect(b).not.toBe(a);
+  });
+});
+
+describe('formatDateShort', () => {
+  it('renders an ISO instant as a short local date', () => {
+    expect(formatDateShort('2026-12-15T19:00:00.000Z')).toMatch(/Dec 15, 2026/);
+  });
+
+  it('uses local time (not UTC) for the rendered date', () => {
+    const offsetMinutes = -new Date().getTimezoneOffset();
+    const sign = offsetMinutes >= 0 ? '+' : '-';
+    const iso = `2026-12-15T19:00:00.000${sign}${String(Math.floor(Math.abs(offsetMinutes)/60)).padStart(2,'0')}:${String(Math.abs(offsetMinutes)%60).padStart(2,'0')}`;
+    expect(formatDateShort(iso)).toContain('Dec 15');
   });
 });
