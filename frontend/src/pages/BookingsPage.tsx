@@ -164,7 +164,7 @@ export function BookingsPage() {
             </div>
             {activity ? (
               <>
-                <span className="text-display-md font-mono tabular-nums text-evt-text">
+                <span className="text-body-md font-mono tabular-nums text-evt-text whitespace-nowrap">
                   Booked {activity.tickets} ticket{activity.tickets === 1 ? '' : 's'}
                 </span>
                 <span className="text-body-sm text-evt-secondary">
@@ -173,7 +173,7 @@ export function BookingsPage() {
               </>
             ) : (
               <>
-                <span className="text-display-md font-mono tabular-nums text-evt-text">—</span>
+                <span className="text-body-md font-mono tabular-nums text-evt-text whitespace-nowrap">—</span>
                 <span className="text-body-sm text-evt-secondary">No recent bookings</span>
               </>
             )}
