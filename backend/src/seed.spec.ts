@@ -41,7 +41,7 @@ describe('seedEvents', () => {
     expect(data.every((d) => d.createdById === adminId)).toBe(true);
     // Categories are exactly the design's four; no comedy.
     const categories = [...new Set(data.map((d) => d.category))].sort();
-    expect(categories).toEqual(['conference', 'concert', 'sports', 'theatre']);
+    expect(categories).toEqual(['concert', 'conference', 'sports', 'theatre']);
     expect(SEED_EVENTS.map((e) => e.category).every((c) =>
       ['concert', 'conference', 'sports', 'theatre'].includes(c),
     )).toBe(true);
