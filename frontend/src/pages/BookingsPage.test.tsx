@@ -186,4 +186,52 @@ describe('BookingsPage', () => {
     await waitFor(() => expect(screen.getByTestId('booking-row-b1')).toBeInTheDocument());
     expect(screen.getByTestId('btn-cancel-b1')).toBeDisabled();
   });
+
+  it('shows the booking reference as BKG- plus the first 8 characters of the id', async () => {
+    (client.get as any).mockResolvedValueOnce({
+      data: [bookingFixture({ id: 'bk-abcdef12345' })],
+    });
+
+    renderBookings();
+    await waitFor(() =>
+      expect(screen.getByTestId('booking-row-bk-abcdef12345')).toBeInTheDocument(),
+    );
+    expect(screen.getByTestId('booking-ref-bk-abcdef12345')).toHaveTextContent('BKG-BK-ABCDE');
+  });
+
+  it('renders a CONFIRMED badge with readable dark-mode text (>= 4.5:1)', async () => {
+    (client.get as any).mockResolvedValueOnce({ data: [bookingFixture()] });
+
+    renderBookings();
+    await waitFor(() => expect(screen.getByTestId('booking-row-b1')).toBeInTheDocument());
+    const badge = screen.getByTestId('booking-status-b1');
+    expect(badge).toHaveTextContent('CONFIRMED');
+    // Dark green text on a dark surface is unreadable; use the light success text.
+    expect(badge.classList.contains('text-evt-success-text')).toBe(true);
+    expect(badge.classList.contains('text-evt-success-bg')).toBe(false);
+    expect(badge.classList.contains('bg-evt-success-bg/10')).toBe(true);
+  });
+
+  it('renders the booking reference in a readable dark-mode color', async () => {
+    (client.get as any).mockResolvedValueOnce({ data: [bookingFixture()] });
+
+    renderBookings();
+    await waitFor(() => expect(screen.getByTestId('booking-row-b1')).toBeInTheDocument());
+    const ref = screen.getByTestId('booking-ref-b1');
+    expect(ref).toHaveTextContent('BKG-B1');
+    expect(ref.classList.contains('text-evt-text')).toBe(true);
+    expect(ref.classList.contains('text-evt-primary')).toBe(false);
+  });
+
+  it('renders the Recent Activity label without oversizing or wrapping', async () => {
+    (client.get as any).mockResolvedValueOnce({ data: [bookingFixture()] });
+
+    renderBookings();
+    await waitFor(() => expect(screen.getByTestId('booking-row-b1')).toBeInTheDocument());
+    const label = screen.getByText('Recent Activity');
+    expect(label.classList.contains('text-label-md')).toBe(true);
+    expect(label.classList.contains('text-display-lg')).toBe(false);
+    expect(label.classList.contains('text-display-md')).toBe(false);
+    expect(label.classList.contains('whitespace-nowrap')).toBe(true);
+  });
 });
