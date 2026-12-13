@@ -60,6 +60,12 @@ beforeEach(() => {
   setAuthToken(null);
 });
 
+// Always leave real timers in place after a test so waitFor in later tests
+// does not hang when a fake-timer test exits early.
+afterEach(() => {
+  vi.useRealTimers();
+});
+
 describe('EventDetailsPage', () => {
   it('loads the event from GET /events and renders its details', async () => {
     (client.get as any).mockResolvedValueOnce({ data: [eventFixture()] });
@@ -142,6 +148,36 @@ describe('EventDetailsPage', () => {
     act(() => fireEvent.click(screen.getByTestId('btn-increase-qty')));
 
     expect(screen.getByTestId('booking-total')).toHaveTextContent(/2 x ₹95.00 = ₹190.00/);
+  });
+
+  it('hides the booking card once the event has started (fake-timer clock)', async () => {
+    vi.useFakeTimers();
+    const base = new Date('2026-12-20T12:00:00.000Z');
+    vi.setSystemTime(base);
+
+    // Event starts 10 seconds after render, so it is not started yet.
+    (client.get as any).mockResolvedValueOnce({
+      data: [eventFixture({ dateTime: '2026-12-20T12:00:10.000Z', seatsAvailable: 5 })],
+    });
+
+    renderPage();
+    await act(async () => {}); // flush the async event load
+    expect(screen.getByTestId('event-title')).toBeInTheDocument();
+    expect(screen.queryByTestId('book-btn')).not.toBeNull();
+    expect(screen.queryByTestId('event-started')).toBeNull();
+
+    // The state clock ticks every 30 seconds; advance past it so "now" moves
+    // beyond the event start and bookings close.
+    act(() => {
+      vi.advanceTimersByTime(35_000);
+    });
+
+    expect(screen.queryByTestId('book-btn')).toBeNull();
+    expect(screen.getByTestId('event-started')).toHaveTextContent(
+      'Started — bookings are closed.',
+    );
+
+    vi.useRealTimers();
   });
 
   it('posts exactly { tickets: n } and shows a success toast with the BKG- reference', async () => {
