@@ -35,6 +35,7 @@ describe('Auth (e2e)', () => {
   let app: INestApplication;
   let prisma: PrismaService;
   let jwt: JwtService;
+  let base: ReturnType<typeof request>;
 
   beforeAll(async () => {
     const { app: testApp, moduleRef } = await createTestApp();
@@ -42,6 +43,7 @@ describe('Auth (e2e)', () => {
     prisma = moduleRef.get(PrismaService);
     jwt = moduleRef.get(JwtService);
     await app.init();
+    base = request(app.getHttpServer());
   });
 
   afterEach(async () => {
