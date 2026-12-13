@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 
 /**
- * Sign-up page (dark theme). Posts { name, email, password } to
+ * Sign-up page (EVENTIFY dark theme). Posts { name, email, password } to
  * /api/auth/register (role is never accepted — new users are always USER)
  * and redirects to /login on success. Backend failures
  * ({ statusCode, message, error }) are shown inline.
@@ -39,7 +39,7 @@ export function RegisterPage() {
       <form
         data-testid="register-form"
         onSubmit={handleSubmit}
-        className="w-full max-w-md space-y-4 bg-slate-800 p-8 rounded-xl shadow-lg border border-evt-border"
+        className="w-full max-w-md space-y-4 bg-evt-surface border border-evt-border rounded-card shadow-card p-8"
       >
         <h2 className="text-2xl font-bold text-evt-text">Create an account</h2>
 
@@ -50,7 +50,7 @@ export function RegisterPage() {
             name="name"
             autoComplete="name"
             required
-            className="w-full rounded-md border border-slate-600 bg-slate-900 text-evt-text px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none placeholder-slate-500"
+            className="w-full rounded-md border border-evt-border bg-evt-input text-evt-text placeholder-evt-muted px-3 py-2 focus:ring-2 focus:ring-evt-primary focus:border-evt-primary outline-none"
           />
         </div>
 
@@ -62,7 +62,7 @@ export function RegisterPage() {
             type="email"
             autoComplete="email"
             required
-            className="w-full rounded-md border border-slate-600 bg-slate-900 text-evt-text px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none placeholder-slate-500"
+            className="w-full rounded-md border border-evt-border bg-evt-input text-evt-text placeholder-evt-muted px-3 py-2 focus:ring-2 focus:ring-evt-primary focus:border-evt-primary outline-none"
           />
         </div>
 
@@ -75,7 +75,7 @@ export function RegisterPage() {
             autoComplete="new-password"
             required
             minLength={8}
-            className="w-full rounded-md border border-slate-600 bg-slate-900 text-evt-text px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none placeholder-slate-500"
+            className="w-full rounded-md border border-evt-border bg-evt-input text-evt-text placeholder-evt-muted px-3 py-2 focus:ring-2 focus:ring-evt-primary focus:border-evt-primary outline-none"
           />
         </div>
 
@@ -92,14 +92,17 @@ export function RegisterPage() {
           data-testid="register-submit"
           type="submit"
           disabled={submitting}
-          className="w-full py-2.5 rounded-md bg-blue-600 text-white font-medium disabled:bg-slate-700 hover:!bg-blue-700"
+          className="w-full py-2.5 rounded-md font-medium text-white transition-colors shadow-lg disabled:opacity-50 disabled:cursor-not-allowed bg-gradient-to-r from-evt-primary to-evt-primary-hover hover:from-evt-primary-hover hover:to-evt-primary"
         >
           {submitting ? 'Creating account…' : 'Create account'}
         </button>
 
         <p className="text-xs text-evt-secondary text-center">
           Already have an account?{' '}
-          <a href="/login" className="text-blue-400 hover:underline">
+          <a
+            href="/login"
+            className="text-evt-accent hover:text-evt-text underline underline-offset-2 transition-colors"
+          >
             Sign in
           </a>
         </p>
