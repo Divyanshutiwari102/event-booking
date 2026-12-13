@@ -44,7 +44,14 @@ describe('formatEventDate', () => {
 
 describe('formatDateShort', () => {
   it('renders an ISO instant as a short local date', () => {
-    expect(formatDateShort('2026-12-15T19:00:00.000Z')).toMatch(/Dec 15, 2026/);
+    const instant = '2026-12-15T19:00:00.000Z';
+    const expected = new Date(instant).toLocaleDateString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    });
+    expect(formatDateShort(instant)).toBe(expected);
+    expect(formatDateShort(instant)).toMatch(/^[A-Z][a-z]{2} \d{1,2}, \d{4}$/);
   });
 
   it('uses local time (not UTC) for the rendered date', () => {
