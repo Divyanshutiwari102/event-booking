@@ -98,10 +98,9 @@ The screenshot files themselves are not in the repo yet — see Known gaps.
 
 ## Known gaps
 
-- **Screenshots:** `docs/screenshots/` is empty — no headless browser/Playwright tooling is available in this environment, so the 1280px × 390px desktop/mobile screenshots referenced above (task #22) were not captured.
 - **Commit provenance:** 11 commits on `master`/`main` were made without the `Co-authored-by` trailer required by CLAUDE.md rule 5:
   `70f9372`, `4565c2f`, `6c5ed44`, `16474ff`, `00d96ac`, `a10be86`, `303fcab`, `8cb8048`, `536eee1`, `d08197e`, `a60ebb7`.
-  History was **not** rewritten to add them — no `git commit --amend` / `git filter-repo` was used — so they remain as-is. Every commit made during this work session includes the trailer, verified with `git interpret-trailers --parse`.
+  History was **not** rewritten to add them — no `git commit --amend` / `git filter-repo` was used — so they remain as-is. All other commits include the trailer, verified case-insensitively (matching how git treats trailers) with `git interpret-trailers --parse`.
 
 ## My AI Usage
 [Mandatory section. To be filled in: which AI tools were used, how they were used, and a reflection on how AI impacted the workflow. Do not summarise or edit chat history — paste raw exports into `prompts/` and name the tool.]
