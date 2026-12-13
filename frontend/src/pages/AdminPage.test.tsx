@@ -5,6 +5,7 @@ import { AdminPage } from './AdminPage';
 import { AuthProvider } from '../auth/AuthContext';
 import client, { setAuthToken } from '../api/client';
 import { ToastProvider } from '../components/useToast.tsx';
+import { Toast } from '../components/Toast';
 
 vi.mock('../api/client', () => ({
   default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() },
@@ -32,6 +33,7 @@ function renderAdmin() {
     <MemoryRouter initialEntries={['/admin']}>
       <AuthProvider>
         <ToastProvider>
+          <Toast />
           <AdminPage />
         </ToastProvider>
       </AuthProvider>
@@ -119,8 +121,9 @@ describe('AdminPage', () => {
   });
 
   it('adds seats to an event (atomic increment) and updates the row', async () => {
+    const withMoreSeats = { ...baseEvent, seatsAvailable: 15 };
     (client.get as any).mockResolvedValueOnce({ data: [baseEvent] });
-    (client.post as any).mockResolvedValueOnce({});
+    (client.post as any).mockResolvedValueOnce({ data: withMoreSeats });
 
     renderAdmin();
     await waitFor(() => expect(screen.getByTestId('event-row-ev1')).toBeInTheDocument());
