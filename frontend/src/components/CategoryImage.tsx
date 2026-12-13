@@ -30,23 +30,28 @@ const IMAGE_BY_CATEGORY: Record<string, string[]> = {
   ],
 };
 
-const ALL_IMAGES = Object.values(IMAGE_BY_CATEGORY).flat();
-
 /**
- * Pick one image deterministically from the eventCode so cards never show the
- * same image twice while staying category-agnostic. Frontend only — the
- * backend/API has no image field.
+ * Pick one image deterministically from the eventCode number, rotated within
+ * the category so a concert never shows a cricket photo. Repeats are fine
+ * only when a category has more events than images. Unknown category returns
+ * null so the gradient fallback shows instead of crashing. Frontend only —
+ * the backend/API has no image field.
  */
-export function imageForEventCode(eventCode: string): string {
-  let hash = 0;
-  for (let i = 0; i < eventCode.length; i++) {
-    hash = ((hash << 5) - hash + eventCode.charCodeAt(i)) | 0; // djb2
+export function imageForEventCode(
+  eventCode: string,
+  category: string,
+): string | null {
+  const images = IMAGE_BY_CATEGORY[category];
+  if (!images || images.length === 0) {
+    return null;
   }
-  return ALL_IMAGES[Math.abs(hash) % ALL_IMAGES.length];
+  const match = eventCode.match(/\d+/);
+  const number = match ? parseInt(match[0], 10) : 0;
+  return images[number % images.length];
 }
 
 interface CategoryImageProps {
-  src: string;
+  src: string | null;
   category: string;
   alt?: string;
   className?: string;
@@ -64,6 +69,7 @@ export function CategoryImage({ src, category, alt, className, testid }: Categor
   const handleError = useCallback(() => setBroken(true), []);
 
   const label = alt ?? `${category} event`;
+  const showFallback = broken || !src;
 
   return (
     <div
@@ -71,7 +77,7 @@ export function CategoryImage({ src, category, alt, className, testid }: Categor
       aria-label={label}
       className={`aspect-[16/9] rounded-card overflow-hidden block ${className ?? ''}`}
     >
-      {broken ? (
+      {showFallback ? (
         <div className="aspect-[16/9] w-full h-full rounded-card bg-gradient-to-br from-evt-primary to-evt-primary/80 flex items-center justify-center">
           <span className="text-3xl font-medium text-evt-text">
             {CATEGORY_ICON[category] ?? '●'}

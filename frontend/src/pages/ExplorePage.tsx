@@ -452,7 +452,7 @@ export function ExplorePage() {
                 <CategoryImage
                   category={event.category}
                   alt={event.name}
-                  src={imageForEventCode(event.eventCode)}
+                  src={imageForEventCode(event.eventCode, event.category)}
                   className="mb-3"
                   testid={`event-image-${event.id}`}
                 />

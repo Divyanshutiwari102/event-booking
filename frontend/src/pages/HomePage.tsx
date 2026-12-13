@@ -4,7 +4,11 @@ import { useAuth } from '../auth/AuthContext';
 import client from '../api/client';
 import { formatMoney, formatEventDate } from '../utils/format';
 import { seatStatus } from '../utils/seats';
-import { CategoryImage, IMAGE_BY_CATEGORY } from '../components/CategoryImage';
+import {
+  CategoryImage,
+  IMAGE_BY_CATEGORY,
+  imageForEventCode,
+} from '../components/CategoryImage';
 
 export interface Event {
   id: string;
@@ -51,6 +55,13 @@ function EventCard({ event, onBook }: { event: Event; onBook: () => void }) {
           <span className="ml-auto text-xs font-semibold text-red-400">Started</span>
         )}
       </div>
+      <CategoryImage
+        category={event.category}
+        alt={event.name}
+        src={imageForEventCode(event.eventCode, event.category)}
+        className="mb-3"
+        data-testid={`home-event-image-${event.id}`}
+      />
       <h3 className="font-semibold text-evt-text">{event.name}</h3>
       <p className="text-evt-muted text-sm">{event.venue}</p>
       <p className="text-evt-secondary text-sm">{formatEventDate(event.dateTime)}</p>

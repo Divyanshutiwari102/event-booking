@@ -187,7 +187,7 @@ export function EventDetailsPage() {
             <CategoryImage
               category={event.category}
               alt={event.name}
-              src={imageForEventCode(event.eventCode)}
+              src={imageForEventCode(event.eventCode, event.category)}
               className="mb-4 max-h-64 mx-auto"
               testid="event-image"
             />
