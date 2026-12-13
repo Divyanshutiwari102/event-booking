@@ -53,6 +53,11 @@ describe('CORS (e2e)', () => {
       const { app: testApp, restore: r } = await initApp(undefined);
       app = testApp;
       restore = r;
+    });
+
+    // (Re)create the token's user before every test: afterEach truncates the
+    // User table, and a token for a deleted user is now rejected with 401.
+    beforeEach(async () => {
       const user = await app.get(PrismaService).user.create({
         data: { email: 'user@cors.test', name: 'User', password: 'x', role: 'USER' },
         select: { id: true },
@@ -97,6 +102,11 @@ describe('CORS (e2e)', () => {
       const { app: testApp, restore: r } = await initApp(`${UNKNOWN_ORIGIN},${UI_ORIGIN}`);
       app = testApp;
       restore = r;
+    });
+
+    // (Re)create the token's user before every test: afterEach truncates the
+    // User table, and a token for a deleted user is now rejected with 401.
+    beforeEach(async () => {
       const user = await app.get(PrismaService).user.create({
         data: { email: 'user@cors2.test', name: 'User', password: 'x', role: 'USER' },
         select: { id: true },
