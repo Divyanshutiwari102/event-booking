@@ -35,16 +35,32 @@ describe('seedEvents', () => {
       'EVT-1046',
       'EVT-1047',
     ]);
-    // Prices are rupees in the design; stored as integer paise.
-    expect(data.map((d) => d.pricePaise)).toEqual([12900, 29900, 8500, 14500, 9500, 16500]);
-    expect(data.map((d) => d.seatsAvailable)).toEqual([48, 112, 14, 230, 19, 0]);
-    expect(data.every((d) => d.createdById === adminId)).toBe(true);
+
+    // Asserts code, name, venue, category, price and seats for all six design events.
+    const expected = [
+      { eventCode: 'EVT-1042', name: 'Midnight Resonance World Tour', venue: 'Madison Square Garden, New York, NY', category: 'concert', price: 129, seats: 48 },
+      { eventCode: 'EVT-1043', name: 'Nexus AI & Cloud Summit 2026', venue: 'Moscone West, San Francisco, CA', category: 'conference', price: 299, seats: 112 },
+      { eventCode: 'EVT-1044', name: 'T20 Champions Night Clash', venue: 'Melbourne Cricket Ground, Melbourne', category: 'sports', price: 85, seats: 14 },
+      { eventCode: 'EVT-1045', name: 'Champions Derby: North vs South', venue: 'Wembley Stadium, London, UK', category: 'sports', price: 145, seats: 230 },
+      { eventCode: 'EVT-1046', name: 'The Glass Symphony — Live on Stage', venue: 'Royal Lyceum Theatre, Edinburgh', category: 'theatre', price: 95, seats: 19 },
+      { eventCode: 'EVT-1047', name: 'Neon Horizon Music Festival', venue: 'Red Rocks Amphitheatre, Morrison, CO', category: 'concert', price: 165, seats: 0 },
+    ];
+
+    expect(data).toHaveLength(expected.length);
+    data.forEach((d, i) => {
+      const exp = expected[i];
+      expect(d.eventCode).toBe(exp.eventCode);
+      expect(d.name).toBe(exp.name);
+      expect(d.venue).toBe(exp.venue);
+      expect(d.category).toBe(exp.category);
+      // Prices are rupees in the design; stored as integer paise.
+      expect(d.pricePaise).toBe(exp.price * 100);
+      expect(d.seatsAvailable).toBe(exp.seats);
+      expect(d.createdById).toBe(adminId);
+    });
     // Categories are exactly the design's four; no comedy.
     const categories = [...new Set(data.map((d) => d.category))].sort();
     expect(categories).toEqual(['concert', 'conference', 'sports', 'theatre']);
-    expect(SEED_EVENTS.map((e) => e.category).every((c) =>
-      ['concert', 'conference', 'sports', 'theatre'].includes(c),
-    )).toBe(true);
   });
 
   it('is idempotent: running twice applies skipDuplicates and never duplicates', async () => {
