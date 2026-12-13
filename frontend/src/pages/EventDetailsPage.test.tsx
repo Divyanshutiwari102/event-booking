@@ -1,3 +1,4 @@
+import React from 'react';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { vi } from 'vitest';
@@ -82,6 +83,31 @@ describe('EventDetailsPage', () => {
     expect(screen.getByTestId('event-price')).toHaveTextContent('₹95.00');
     expect(screen.getByTestId('event-seats')).toHaveTextContent('10 left');
     expect(String((screen.getByTestId('ticket-qty') as HTMLInputElement).value)).toBe('1');
+    expect(screen.getByTestId('book-btn')).not.toBeDisabled();
+  });
+
+  it('renders the event under React StrictMode without getting stuck loading', async () => {
+    (client.get as any).mockResolvedValue({ data: [eventFixture()] });
+
+    render(
+      <React.StrictMode>
+        <MemoryRouter initialEntries={['/events/e1']}>
+          <AuthProvider>
+            <ToastProvider>
+              <Routes>
+                <Route path="/events/:id" element={<EventDetailsPage />} />
+                <Route path="/bookings" element={<div data-testid="page-bookings">bookings</div>} />
+                <Route path="/events" element={<div data-testid="page-events">events</div>} />
+              </Routes>
+              <Toast />
+            </ToastProvider>
+          </AuthProvider>
+        </MemoryRouter>
+      </React.StrictMode>,
+    );
+
+    await waitFor(() => expect(screen.getByTestId('event-title')).toHaveTextContent('Jazz Night'));
+    expect(client.get).toHaveBeenCalledWith('/events');
     expect(screen.getByTestId('book-btn')).not.toBeDisabled();
   });
 
