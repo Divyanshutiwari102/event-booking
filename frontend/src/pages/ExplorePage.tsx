@@ -283,7 +283,7 @@ export function ExplorePage() {
             </div>
             <div className="md:col-span-4 space-y-2">
               <label className="block text-xs font-medium text-evt-secondary">Category</label>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 {['All', 'Concert', 'Conference', 'Sports', 'Theatre'].map((label) => {
                   const value = label === 'All' ? 'All' : label.toLowerCase();
                   return (
@@ -384,7 +384,7 @@ export function ExplorePage() {
             </div>
 
             <div className="md:col-span-4">
-              <div className="flex items-end gap-2">
+              <div className="flex flex-wrap items-end gap-2">
                 <button
                   data-testid="view-grid"
                   onClick={() => setView('grid')}

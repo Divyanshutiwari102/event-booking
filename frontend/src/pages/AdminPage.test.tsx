@@ -128,6 +128,27 @@ describe('AdminPage', () => {
     expect(screen.queryByText(/No events yet/)).toBeNull();
   });
 
+  it('renders event prices with formatMoney (rupees, ₹ symbol, two decimals)', async () => {
+    (client.get as any).mockResolvedValueOnce({ data: [baseEvent] });
+
+    renderAdmin();
+    await waitFor(() => expect(screen.getByTestId('event-row-ev1')).toBeInTheDocument());
+    expect(screen.getByTestId('event-price-ev1')).toHaveTextContent('₹500.00');
+  });
+
+  it('gives the Create event and Reset buttons horizontal padding', async () => {
+    (client.get as any).mockResolvedValueOnce({ data: [] });
+    renderAdmin();
+    await waitFor(() => expect(screen.getByTestId('btn-create-event')).toBeInTheDocument());
+
+    const create = screen.getByTestId('btn-create-event');
+    const reset = screen.getByTestId('btn-reset');
+    expect(create).toBeInTheDocument();
+    expect(reset).toBeInTheDocument();
+    expect(create.classList.contains('px-4')).toBe(true);
+    expect(reset.classList.contains('px-3')).toBe(true);
+  });
+
   it('shows the backend error inline when creation fails and adds nothing', async () => {
     const err = { statusCode: 409, message: 'Event code already exists.', error: 'ConflictException' };
     (client.get as any).mockResolvedValueOnce({ data: [] });

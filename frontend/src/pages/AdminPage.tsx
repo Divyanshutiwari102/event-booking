@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import client from '../api/client';
-import { formatEventDate } from '../utils/format';
+import { formatEventDate, formatMoney } from '../utils/format';
 import { seatStatus } from '../utils/seats';
 import { useAuth } from '../auth/AuthContext';
 import { useToast } from '../components/useToast.tsx';
@@ -376,7 +376,7 @@ export function AdminPage() {
                 className="w-full rounded-md border border-evt-border bg-evt-input text-evt-text px-3 py-2 focus:ring-2 focus:ring-evt-primary outline-none"
               />
             </div>
-            <div className="col-span-4 flex gap-3">
+            <div className="col-span-4 flex flex-wrap gap-3">
               {createError && (
                 <p data-testid="create-error" className="text-sm text-red-400">
                   {createError}
@@ -385,17 +385,18 @@ export function AdminPage() {
               <button
                 data-testid="btn-create-event"
                 disabled={creating}
-                className="py-2 rounded-md font-medium text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed bg-gradient-to-r from-evt-primary to-evt-primary-hover hover:from-evt-primary-hover hover:to-evt-primary"
+                className="px-4 py-2 rounded-md font-medium text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed bg-gradient-to-r from-evt-primary to-evt-primary-hover hover:from-evt-primary-hover hover:to-evt-primary"
               >
                 {creating ? 'Creating…' : 'Create event'}
               </button>
               <button
                 type="button"
+                data-testid="btn-reset"
                 onClick={() => {
                   setCreate(emptyCreate());
                   clearCreateError();
                 }}
-                className="py-2 rounded-md border border-evt-border bg-evt-surface text-evt-secondary text-sm hover:bg-evt-input transition-colors"
+                className="px-3 py-2 rounded-md border border-evt-border bg-evt-surface text-evt-secondary text-sm hover:bg-evt-input transition-colors"
               >
                 Reset
               </button>
@@ -453,14 +454,14 @@ export function AdminPage() {
                     {formatEventDate(event.dateTime)}
                   </p>
                   <p data-testid={`event-price-${event.id}`} className="font-mono text-evt-accent">
-                    {event.price.toFixed(2)}
+                    {formatMoney(event.price)}
                   </p>
                   {evStarted && (
                     <span className="text-sm font-semibold text-red-400">Started</span>
                   )}
                 </div>
 
-                <div className="flex flex-col sm:flex-row gap-3 w-full sm:w-auto">
+                <div className="flex flex-col sm:flex-row gap-3 sm:w-auto">
                   <span
                     data-testid={`seats-${event.id}`}
                     className={`font-semibold ${seats.colorClass}`}
@@ -481,7 +482,7 @@ export function AdminPage() {
                   </button>
 
                   {isAdding ? (
-                    <div className="flex items-end gap-2 w-full sm:w-auto">
+                    <div className="flex items-end gap-2 sm:w-auto">
                       <input
                         data-testid={`add-seats-input-${event.id}`}
                         type="number"
