@@ -240,7 +240,7 @@ export function BookingsPage() {
                       className={`rounded-full border px-3 py-0.5 text-[11px] font-semibold ${
                         isConfirmed
                           ? 'border-evt-success-bg bg-evt-success-bg/10 text-evt-success-text'
-                          : 'border-evt-error-bg text-evt-error-bg'
+                          : 'border-evt-error-bg bg-evt-error-bg/10 text-evt-error-text'
                       }`}
                     >
                       {booking.status}
