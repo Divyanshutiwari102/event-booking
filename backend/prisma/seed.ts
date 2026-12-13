@@ -17,65 +17,120 @@ function futureDays(days: number): Date {
 }
 
 /**
- * The 6 design events (EVT-1042 to EVT-1047). Prices are rupees per the
- * design; seats per the design. Categories are exactly concert / conference /
- * sports / theatre — no comedy. One event (EVT-1047) has 0 seats so it is
- * sold out.
+ * The 12 Indian sample events (EVT-1042 to EVT-1053). Prices are rupees per
+ * the design; seats per the design. Categories are exactly concert / conference /
+ * sports / theatre. One event (EVT-1047) has 0 seats so it is sold out;
+ * exactly two more events (EVT-1044, EVT-1051) have fewer than 20 seats.
+ * EVT-1049 is the designated sample event: Incubyte Craft Conf 2026 (sample).
  */
 export const SEED_EVENTS: SeedEvent[] = [
   {
     eventCode: 'EVT-1042',
-    name: 'Midnight Resonance World Tour',
-    venue: 'Madison Square Garden, New York, NY',
+    name: 'Sufi Raga Night',
+    venue: 'Jawaharlal Nehru Stadium, New Delhi',
     category: 'concert',
     dateTime: futureDays(10),
-    price: 129,
-    seatsAvailable: 48,
+    price: 799,
+    seatsAvailable: 200,
   },
   {
     eventCode: 'EVT-1043',
-    name: 'Nexus AI & Cloud Summit 2026',
-    venue: 'Moscone West, San Francisco, CA',
+    name: 'Startup Bharat Summit 2026',
+    venue: 'Hyderabad International Convention Centre, Hyderabad',
     category: 'conference',
-    dateTime: futureDays(20),
-    price: 299,
-    seatsAvailable: 112,
+    dateTime: futureDays(18),
+    price: 1499,
+    seatsAvailable: 120,
   },
   {
     eventCode: 'EVT-1044',
-    name: 'T20 Champions Night Clash',
-    venue: 'Melbourne Cricket Ground, Melbourne',
+    name: 'Kabaddi City Clash',
+    venue: 'Gachibowli Indoor Stadium, Hyderabad',
     category: 'sports',
-    dateTime: futureDays(30),
-    price: 85,
-    seatsAvailable: 14,
+    dateTime: futureDays(25),
+    price: 599,
+    seatsAvailable: 15,
   },
   {
     eventCode: 'EVT-1045',
-    name: 'Champions Derby: North vs South',
-    venue: 'Wembley Stadium, London, UK',
-    category: 'sports',
-    dateTime: futureDays(40),
-    price: 145,
-    seatsAvailable: 230,
+    name: 'Bengaluru Rangotsava',
+    venue: 'Ranga Shankara, Bengaluru',
+    category: 'theatre',
+    dateTime: futureDays(35),
+    price: 499,
+    seatsAvailable: 130,
   },
   {
     eventCode: 'EVT-1046',
-    name: 'The Glass Symphony — Live on Stage',
-    venue: 'Royal Lyceum Theatre, Edinburgh',
-    category: 'theatre',
-    dateTime: futureDays(50),
-    price: 95,
-    seatsAvailable: 19,
+    name: 'Mumbai Indie Fusion Nights',
+    venue: 'Mahalaxmi Lawns, Mumbai',
+    category: 'concert',
+    dateTime: futureDays(45),
+    price: 1299,
+    seatsAvailable: 300,
   },
   {
     eventCode: 'EVT-1047',
-    name: 'Neon Horizon Music Festival',
-    venue: 'Red Rocks Amphitheatre, Morrison, CO',
-    category: 'concert',
-    dateTime: futureDays(60),
-    price: 165,
+    name: 'City Sprint 10K',
+    venue: 'Nehru Park, New Delhi',
+    category: 'sports',
+    dateTime: futureDays(55),
+    price: 299,
     seatsAvailable: 0,
+  },
+  {
+    eventCode: 'EVT-1048',
+    name: 'Pune Theatre Festival',
+    venue: 'Tilak Smarak Mandir, Pune',
+    category: 'theatre',
+    dateTime: futureDays(65),
+    price: 379,
+    seatsAvailable: 95,
+  },
+  {
+    eventCode: 'EVT-1049',
+    name: 'Incubyte Craft Conf 2026 (sample)',
+    venue: 'Convention Centre, Ahmedabad',
+    category: 'conference',
+    dateTime: futureDays(72),
+    price: 999,
+    seatsAvailable: 150,
+  },
+  {
+    eventCode: 'EVT-1050',
+    name: 'Goa Jazz by the Sea',
+    venue: 'Agonda Beach Arena, Goa',
+    category: 'concert',
+    dateTime: futureDays(80),
+    price: 999,
+    seatsAvailable: 88,
+  },
+  {
+    eventCode: 'EVT-1051',
+    name: 'Ahmedabad Badminton Open',
+    venue: 'FLAME Sports Arena, Ahmedabad',
+    category: 'sports',
+    dateTime: futureDays(85),
+    price: 449,
+    seatsAvailable: 12,
+  },
+  {
+    eventCode: 'EVT-1052',
+    name: 'Kolkata Monsoon Play',
+    venue: 'Nandikar, Kolkata',
+    category: 'theatre',
+    dateTime: futureDays(88),
+    price: 329,
+    seatsAvailable: 75,
+  },
+  {
+    eventCode: 'EVT-1053',
+    name: 'Chennai Carnatic Evening',
+    venue: 'Music Academy, Chennai',
+    category: 'concert',
+    dateTime: futureDays(90),
+    price: 699,
+    seatsAvailable: 220,
   },
 ];
 
@@ -103,7 +158,7 @@ export async function seedEvents(prisma: PrismaClient, adminId: string) {
 
 /**
  * Full DEV-database seed: upsert the admin from env, clear old bookings,
- * events and non-admin users, then seed the 6 events. Safe to re-run.
+ * events and non-admin users, then seed the 12 events. Safe to re-run.
  * Never touches event_booking_test.
  */
 export async function seed(prisma: PrismaClient) {
