@@ -212,6 +212,21 @@ describe('BookingsPage', () => {
     expect(badge.classList.contains('bg-evt-success-bg/10')).toBe(true);
   });
 
+  it('renders a CANCELLED badge with readable dark-mode text', async () => {
+    (client.get as any).mockResolvedValueOnce({
+      data: [bookingFixture({ status: 'CANCELLED' as const, cancellable: false })],
+    });
+
+    renderBookings();
+    await waitFor(() => expect(screen.getByTestId('booking-row-b1')).toBeInTheDocument());
+    const badge = screen.getByTestId('booking-status-b1');
+    expect(badge).toHaveTextContent('CANCELLED');
+    // A background-color token as text is unreadable on a dark surface; use
+    // the light error text token so it passes 4.5:1 contrast.
+    expect(badge.classList.contains('text-evt-error-text')).toBe(true);
+    expect(badge.classList.contains('text-evt-error-bg')).toBe(false);
+  });
+
   it('renders the booking reference in a readable dark-mode color', async () => {
     (client.get as any).mockResolvedValueOnce({ data: [bookingFixture()] });
 
