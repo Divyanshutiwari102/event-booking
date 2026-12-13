@@ -56,12 +56,14 @@ afterEach(() => {
 });
 
 describe('AdminPage', () => {
-  it('shows the admin shell with a create-event form', async () => {
+  it('shows the admin shell with stat cards and a create-event form', async () => {
     (client.get as any).mockResolvedValueOnce({ data: [] });
     renderAdmin();
     await waitFor(() =>
       expect(screen.getByTestId('admin-heading')).toHaveTextContent('Admin Dashboard'),
     );
+    expect(screen.getByTestId('stat-total-events')).toHaveTextContent('0');
+    expect(screen.getByTestId('stat-available-tickets')).toHaveTextContent('0');
     expect(screen.getByTestId('create-name')).toBeInTheDocument();
     expect(screen.getByTestId('btn-create-event')).toBeInTheDocument();
     expect(screen.getByText(/No events yet/)).toBeInTheDocument();
@@ -140,7 +142,7 @@ describe('AdminPage', () => {
     await waitFor(() => expect(screen.getByTestId('toast-success')).toHaveTextContent('Seats added'));
   });
 
-  it('updates an event via PUT and refreshes the row', async () => {
+  it('updates an event via PUT without seatsAvailable and refreshes the row', async () => {
     (client.get as any).mockResolvedValueOnce({ data: [baseEvent] });
     const updated = { ...baseEvent, name: 'Jazz Night Remix' };
     (client.put as any).mockResolvedValueOnce({ data: updated });
@@ -153,11 +155,32 @@ describe('AdminPage', () => {
     fireEvent.click(screen.getByTestId('btn-save-ev1'));
 
     await waitFor(() =>
-      expect(client.put).toHaveBeenCalledWith('/events/ev1', expect.objectContaining({ name: 'Jazz Night Remix' })),
+      expect(client.put).toHaveBeenCalledWith('/events/ev1', {
+        name: 'Jazz Night Remix',
+        eventCode: 'EVT-1',
+        venue: 'The Hall, Mumbai',
+        category: 'Concert',
+        dateTime: '2026-12-20T19:00:00.000Z',
+        price: 500,
+      }),
     );
+    // seatsAvailable must NOT be sent: UpdateEventDto forbids non-whitelisted fields.
+    expect((client.put as any).mock.calls[0]?.[1]).not.toHaveProperty('seatsAvailable');
     await waitFor(() => expect(screen.getByTestId('event-name-ev1')).toHaveTextContent('Jazz Night Remix'));
     await waitFor(() => expect(screen.getByTestId('toast-success')).toHaveTextContent('Event updated'));
     expect(screen.queryByTestId('edit-name-ev1')).toBeNull();
+  });
+
+  it('shows stat cards: total events and available tickets (no Total Bookings card)', async () => {
+    (client.get as any).mockResolvedValueOnce({ data: [
+      { ...baseEvent, seatsAvailable: 5 },
+      { ...baseEvent, id: 'ev2', eventCode: 'EVT-2', name: 'Rock Fest', seatsAvailable: 12 },
+    ] });
+
+    renderAdmin();
+    await waitFor(() => expect(screen.getByTestId('stat-total-events')).toHaveTextContent('2'));
+    await waitFor(() => expect(screen.getByTestId('stat-available-tickets')).toHaveTextContent('17'));
+    expect(screen.queryByTestId('stat-total-bookings')).toBeNull();
   });
 
   it('deletes an event on confirm and shows a toast', async () => {
