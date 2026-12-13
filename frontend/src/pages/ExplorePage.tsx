@@ -105,15 +105,18 @@ export function ExplorePage() {
   const [error, setError] = useState<string | null>(null);
   const [sort, setSort] = useState<SortBy>('date');
   const [view, setView] = useState<'grid' | 'list'>('grid');
-  const now = useRef(new Date());
+  const [now, setNow] = useState(new Date());
 
   // Re-evaluate "Started" status (has the event started?) every 30 seconds.
+  // useState (not useRef) so each tick re-renders the cards and flips
+  // "Book Now" to "Started" once the event start time passes.
   useEffect(() => {
-    const timer = setInterval(() => { now.current = new Date(); }, 30_000);
+    const timer = setInterval(() => { setNow(new Date()); }, 30_000);
     return () => clearInterval(timer);
   }, []);
 
   const mounted = useRef(true);
+  const firstSearch = useRef(true);
 
   const { path, qs } = useMemo(() => {
     const { from, to } = presetDates(filters.preset, filters.from, filters.to);
@@ -160,12 +163,15 @@ export function ExplorePage() {
       return;
     }
     setError(null);
-    setLoading(true);
+    // Only the initial mount shows full-page skeletons; re-searches keep the
+    // current results on screen so filter inputs stay mounted and focused.
+    if (firstSearch.current) setLoading(true);
     try {
       const { data } = await client.get<Event[]>(searchUrl);
       if (!mounted.current) return;
       setEvents(data);
       setLoading(false);
+      firstSearch.current = false;
     } catch (err: unknown) {
       if (!mounted.current) return;
       setError((err as { message?: string })?.message ?? 'Failed to load events.');
@@ -193,6 +199,7 @@ export function ExplorePage() {
   }, [filters, debouncedRun]);
 
   useEffect(() => {
+    mounted.current = true;
     return () => {
       mounted.current = false;
     };
@@ -200,7 +207,7 @@ export function ExplorePage() {
 
   const ordered = useMemo(() => sortEvents(events, sort), [events, sort]);
 
-  const started = (dateTime: string) => new Date(dateTime).getTime() <= now.current.getTime();
+  const started = (dateTime: string) => new Date(dateTime).getTime() <= now.getTime();
 
   const setFilter = (key: keyof FilterState, value: string) => {
     setFilters((f) => ({ ...f, [key]: value }));
@@ -208,7 +215,7 @@ export function ExplorePage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-evt-bg p-4">
+      <main className="min-h-screen bg-evt-bg w-full p-4">
         <div className="max-w-7xl mx-auto">
           <h1 className="text-2xl font-bold text-evt-text mb-6">Explore Events</h1>
           <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
@@ -217,13 +224,13 @@ export function ExplorePage() {
             ))}
           </div>
         </div>
-      </div>
+      </main>
     );
   }
 
   if (error) {
     return (
-      <div className="min-h-screen bg-evt-bg p-4">
+      <main className="min-h-screen bg-evt-bg w-full p-4">
         <div className="max-w-7xl mx-auto">
           <h1 className="text-2xl font-bold text-evt-text mb-6">Explore Events</h1>
           <p data-testid="events-error" className="text-red-400">
@@ -240,12 +247,12 @@ export function ExplorePage() {
             Retry
           </button>
         </div>
-      </div>
+      </main>
     );
   }
 
   return (
-    <div className="min-h-screen bg-evt-bg p-4">
+    <main className="min-h-screen bg-evt-bg w-full p-4">
       <div className="max-w-7xl mx-auto">
         <h1 className="text-2xl font-bold text-evt-text mb-6">Explore Events</h1>
         <p data-testid="events-count" className="text-evt-secondary mb-6">
@@ -417,9 +424,11 @@ export function ExplorePage() {
         )}
 
         <div
-          className={`grid gap-4 md:grid-cols-2 lg:grid-cols-3 ${
-            view === 'list' ? 'flex flex-col' : ''
-          }`}
+          className={
+            view === 'list'
+              ? 'flex flex-col gap-4'
+              : 'grid gap-4 md:grid-cols-2 lg:grid-cols-3'
+          }
         >
           {ordered.map((event) => {
             const seats = seatStatus(event.seatsAvailable);
@@ -504,7 +513,7 @@ export function ExplorePage() {
           )}
         </div>
       </div>
-    </div>
+    </main>
   );
 }
 
