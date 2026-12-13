@@ -4,6 +4,10 @@ A full-stack app to browse events, book tickets and manage events as an admin.
 
 **NestJS · TypeScript · Prisma · PostgreSQL · React · Vite · Tailwind CSS**
 
+**Live app:** https://event-booking-tau-eight.vercel.app/
+
+_The backend runs on a free server, so the first request may take about a minute._
+
 [Features](#features) · [Screenshots](#screenshots) · [Setup](#setup) · [API](#api) · [Tests](#tests) · [Design decisions](#design-decisions) · [Known gaps](#known-gaps) · [AI usage](#my-ai-usage)
 
 ## Features
@@ -29,6 +33,10 @@ A full-stack app to browse events, book tickets and manage events as an admin.
 | Backend | NestJS, TypeScript, Prisma, PostgreSQL, JWT, class-validator |
 | Frontend | React, TypeScript, Vite, Tailwind CSS, React Router, Axios |
 | Testing | Jest, Supertest, Vitest, React Testing Library |
+
+## Why NestJS instead of Spring Boot
+
+My main backend stack is Java with Spring Boot. The assessment PDF lists Node.js/TypeScript, Python and Ruby for the backend, so I chose NestJS with TypeScript. The option to use any stack reached me late, when about half of the project was already built, so I did not switch. I used AI tools to help me work in this stack.
 
 ## Project structure
 
@@ -215,7 +223,7 @@ The assessment PDF is the source of truth.
 - Comprehensive `README.md` (this file)
 - Test report (`test-report.txt`)
 - `prompts/` folder with AI chat history (raw, unedited)
-- link to deployed live app :https://event-booking-tau-eight.vercel.app/
+- [Deployed live app](https://event-booking-tau-eight.vercel.app/)
 
 ## Submission
 Fresh repository for this kata. First commit dated after receiving the assessment.
