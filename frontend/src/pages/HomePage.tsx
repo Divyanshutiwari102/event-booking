@@ -29,7 +29,7 @@ const CATEGORY_SELECT = [
 ];
 
 /** Small event card used on the home featured section. */
-function EventCard({ event }: { event: Event }) {
+function EventCard({ event, onBook }: { event: Event; onBook: () => void }) {
   const seats = seatStatus(event.seatsAvailable);
   const isStarted = new Date(event.dateTime).getTime() <= new Date().getTime();
   const disabled = isStarted || event.seatsAvailable === 0;
@@ -68,7 +68,7 @@ function EventCard({ event }: { event: Event }) {
       ) : (
         <button
           data-testid={`home-event-book-${event.id}`}
-          onClick={() => {}}
+          onClick={onBook}
           className="w-full py-2 rounded-md font-medium text-white transition-colors bg-gradient-to-r from-evt-primary to-evt-primary-hover hover:from-evt-primary-hover hover:to-evt-primary"
         >
           Book Now
@@ -84,6 +84,7 @@ export function HomePage() {
   const [events, setEvents] = useState<Event[]>([]);
   const [loading, setLoading] = useState(false);
   const [category, setCategory] = useState('all');
+  const [search, setSearch] = useState('');
 
   // Only authenticated users hit the API. Guests never call /events — the
   // featured section renders a "Sign in to see events" prompt instead.
@@ -114,7 +115,10 @@ export function HomePage() {
   );
 
   const featured = events.filter(
-    (e) => category === 'all' || e.category === category,
+    (e) =>
+      (category === 'all' || e.category === category) &&
+      (e.name.toLowerCase().includes(search.toLowerCase()) ||
+        e.venue.toLowerCase().includes(search.toLowerCase())),
   );
 
   return (
@@ -129,6 +133,8 @@ export function HomePage() {
           <div className="flex flex-col sm:flex-row gap-3 justify-center items-center mb-10">
             <input
               data-testid="home-search"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
               placeholder="Search events, venues…"
               className="w-full sm:w-80 rounded-md border border-evt-border bg-evt-input text-evt-text px-4 py-3 text-sm focus:ring-2 focus:ring-evt-primary outline-none"
             />
@@ -206,7 +212,15 @@ export function HomePage() {
                   No featured events.
                 </p>
               ) : (
-                featured.map((event) => <EventCard key={event.id} event={event} />)
+                featured.map(
+                  (event) => (
+                    <EventCard
+                      key={event.id}
+                      event={event}
+                      onBook={() => navigate(`/events/${event.id}`)}
+                    />
+                  ),
+                )
               )}
             </div>
           )}
