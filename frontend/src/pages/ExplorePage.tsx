@@ -4,6 +4,7 @@ import client from '../api/client';
 import { buildSearchQuery, localDateString } from '../utils/build-search-query';
 import { formatMoney, formatEventDate } from '../utils/format';
 import { seatStatus } from '../utils/seats';
+import { CategoryImage } from '../components/CategoryImage';
 
 const DEBOUNCE_MS = 400;
 
@@ -448,6 +449,12 @@ export function ExplorePage() {
                   view === 'list' ? 'flex flex-col md:flex-row md:items-center md:gap-4' : ''
                 }`}
               >
+                <CategoryImage
+                  category={event.category}
+                  alt={event.name}
+                  className="mb-3"
+                  testid={`event-image-${event.id}`}
+                />
                 <div className="h-1 w-full rounded-t-card bg-gradient-to-r from-evt-primary to-evt-accent mb-3" />
                 <div className="flex flex-col gap-2">
                   <span

@@ -42,6 +42,10 @@ npx prisma migrate dev        # apply migrations to the dev database
 npm run seed                  # creates admin + sample events (ADMIN_EMAIL / ADMIN_PASSWORD from .env)
 npm run start:dev             # API on http://localhost:3000
 ```
+The seed loads 12 sample events (EVT-1042 to EVT-1053) with Indian venues and
+rupee pricing. All events are demo/sample data (the site footer states this) —
+they are not real events, and non-admin users are cleared on each seed run, so
+register again after seeding.
 
 **Ports**
 

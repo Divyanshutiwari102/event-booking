@@ -20,6 +20,9 @@ export function Footer() {
         <p className="text-xs text-evt-muted">
           Event Booking — browse upcoming events and book your seats.
         </p>
+        <p className="text-xs text-evt-muted">
+          Demo project: all events are sample data.
+        </p>
         <Link
           to="/"
           className="text-xs text-evt-accent hover:text-evt-text underline underline-offset-2 transition-colors"

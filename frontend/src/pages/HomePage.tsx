@@ -4,6 +4,7 @@ import { useAuth } from '../auth/AuthContext';
 import client from '../api/client';
 import { formatMoney, formatEventDate } from '../utils/format';
 import { seatStatus } from '../utils/seats';
+import { CategoryImage } from '../components/CategoryImage';
 
 export interface Event {
   id: string;
@@ -171,6 +172,11 @@ export function HomePage() {
                 className="rounded-card border border-evt-border bg-evt-surface p-6 text-center"
                 onClick={() => navigate(`/events?category=${tile.value}`)}
               >
+                <CategoryImage
+                  category={tile.value}
+                  alt={`${tile.label} category`}
+                  testid={`home-category-image-${tile.value}`}
+                />
                 <span
                   className="text-evt-muted text-xs uppercase tracking-wider block mb-2"
                 >
