@@ -1,5 +1,0 @@
-cd "C:\Users\divya\Downloads\Java Projects\event-booking"
-git pull
-git add frontend/vercel.json
-git commit -m "fix: rewrite all routes to index.html on Vercel" -m "Co-authored-by: Claude Sonnet 5.5 <noreply@anthropic.com>"
-git push
