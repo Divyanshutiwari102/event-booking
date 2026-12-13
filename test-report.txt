@@ -1,6 +1,6 @@
 ==============================================
  Event Booking — Test Report
- Generated: 2026-12-13T10:11:41Z
+ Generated: 2026-12-13T12:30:15Z
 ==============================================
 
 --- Backend (NestJS + Jest + Supertest) ---
@@ -8,13 +8,13 @@
 > backend@1.0.0 test
 > jest --coverage
 
-PASS src/events/events.e2e.spec.ts (10.756 s)
-PASS src/bookings/bookings.e2e.spec.ts (8.151 s)
-PASS src/auth/auth.e2e.spec.ts
-PASS src/main.spec.ts
-PASS src/auth/auth.service.spec.ts
+PASS src/events/events.e2e.spec.ts (12.353 s)
+PASS src/bookings/bookings.e2e.spec.ts (7.216 s)
+PASS src/auth/auth.e2e.spec.ts (9.087 s)
+PASS src/auth/auth.guard.spec.ts (6.421 s)
+PASS src/main.spec.ts (9.735 s)
 PASS src/cors/cors.e2e.spec.ts
-PASS src/auth/auth.guard.spec.ts
+PASS src/auth/auth.service.spec.ts
 PASS src/events/events.service.spec.ts
 PASS src/bookings/bookings.service.spec.ts
 PASS src/seed.spec.ts
@@ -72,7 +72,7 @@ All files                        |   90.96 |     77.1 |   93.15 |   91.18 |
 Test Suites: 10 passed, 10 total
 Tests:       137 passed, 137 total
 Snapshots:   0 total
-Time:        33.932 s, estimated 38 s
+Time:        55.846 s
 Ran all test suites.
 
 --- Frontend (React + Vitest + React Testing Library) ---
@@ -80,30 +80,111 @@ Ran all test suites.
 [1m[46m RUN [49m[22m [36mv3.2.7 [39m[90mC:/Users/divya/Downloads/Java Projects/event-booking/frontend[39m
       [2mCoverage enabled with [22m[33mv8[39m
 
- [32m✓[39m src/utils/debounce.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 23[2mms[22m[39m
- [32m✓[39m src/utils/format.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 60[2mms[22m[39m
- [32m✓[39m src/utils/build-search-query.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 16[2mms[22m[39m
- [32m✓[39m src/components/Navbar.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[33m 632[2mms[22m[39m
- [32m✓[39m src/api/client.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 20[2mms[22m[39m
- [32m✓[39m src/pages/RegisterPage.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[32m 279[2mms[22m[39m
- [32m✓[39m src/api/client-base-url.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 20[2mms[22m[39m
- [32m✓[39m src/components/Layout.test.tsx [2m([22m[2m1 test[22m[2m)[22m[32m 179[2mms[22m[39m
- [32m✓[39m src/components/Toast.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[32m 182[2mms[22m[39m
- [32m✓[39m src/pages/BookingFlow.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 574[2mms[22m[39m
-   [33m[2m✓[22m[39m booking flow (StrictMode)[2m > [22mExplore card Book Now -> details page -> qty stepper -> Book Tickets -> POST { tickets: n } -> BKG- toast [33m 569[2mms[22m[39m
- [32m✓[39m src/pages/HomePage.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 903[2mms[22m[39m
- [32m✓[39m src/pages/LoginPage.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 373[2mms[22m[39m
- [32m✓[39m src/components/CategoryImage.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[32m 218[2mms[22m[39m
- [32m✓[39m src/pages/BookingsPage.test.tsx [2m([22m[2m12 tests[22m[2m)[22m[33m 1144[2mms[22m[39m
- [32m✓[39m src/pages/ExplorePageBookNow.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 408[2mms[22m[39m
-   [33m[2m✓[22m[39m Explore Book Now navigation[2m > [22mevery Book Now button links to /events/:id and clicking shows the details page [33m 404[2mms[22m[39m
- [32m✓[39m src/auth/AuthContext.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[33m 519[2mms[22m[39m
- [32m✓[39m src/pages/EventDetailsPage.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[33m 914[2mms[22m[39m
-   [33m[2m✓[22m[39m EventDetailsPage[2m > [22mloads the event from GET /events and renders its details [33m 386[2mms[22m[39m
- [32m✓[39m src/pages/ExplorePage.test.tsx [2m([22m[2m17 tests[22m[2m)[22m[33m 1920[2mms[22m[39m
-   [33m[2m✓[22m[39m ExplorePage[2m > [22mloads upcoming events from GET /events when no filters are set [33m 304[2mms[22m[39m
-   [33m[2m✓[22m[39m ExplorePage[2m > [22mkeeps filter input mounted and results visible while a re-search debounces [33m 612[2mms[22m[39m
- [32m✓[39m src/pages/AdminPage.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[33m 1430[2mms[22m[39m
+ [32m✓[39m src/api/client.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m src/utils/build-search-query.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 40[2mms[22m[39m
+ [32m✓[39m src/utils/debounce.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m src/utils/format.test.ts [2m([22m[2m9 tests[22m[2m)[22m[33m 596[2mms[22m[39m
+   [33m[2m✓[22m[39m formatMoney[2m > [22mformats whole rupees with the ₹ symbol and two decimals [33m 526[2mms[22m[39m
+ [32m✓[39m src/api/client-base-url.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 77[2mms[22m[39m
+ [32m✓[39m src/components/CategoryImage.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[33m 1008[2mms[22m[39m
+   [33m[2m✓[22m[39m CategoryImage[2m > [22mrenders the given image src with lazy loading and alt text [33m 530[2mms[22m[39m
+ [32m✓[39m src/components/Toast.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[33m 1041[2mms[22m[39m
+   [33m[2m✓[22m[39m Toast[2m > [22mrenders nothing when there are no toasts [33m 474[2mms[22m[39m
+ [32m✓[39m src/pages/LoginPage.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 1643[2mms[22m[39m
+   [33m[2m✓[22m[39m LoginPage[2m > [22mposts credentials, stores the session, and navigates to / on success [33m 1326[2mms[22m[39m
+ [32m✓[39m src/components/Navbar.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[33m 3525[2mms[22m[39m
+   [33m[2m✓[22m[39m Navbar[2m > [22mguest: shows Log In / Sign Up, no logout or admin link [33m 1305[2mms[22m[39m
+   [33m[2m✓[22m[39m Navbar[2m > [22mclicking Log In or Sign Up navigates to the corresponding page [33m 638[2mms[22m[39m
+   [33m[2m✓[22m[39m Navbar[2m > [22mmobile menu is closed by default and opens on hamburger click [33m 317[2mms[22m[39m
+   [33m[2m✓[22m[39m Navbar[2m > [22mlogout clears the session, removes the admin/user chrome, and goes to /login [33m 467[2mms[22m[39m
+ [32m✓[39m src/components/Layout.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 1521[2mms[22m[39m
+   [33m[2m✓[22m[39m Layout[2m > [22mrenders child routes via Outlet inside the shell with navbar and footer tagline [33m 1518[2mms[22m[39m
+ [32m✓[39m src/pages/BookingsPage.test.tsx [2m([22m[2m14 tests[22m[2m)[22m[33m 6388[2mms[22m[39m
+   [33m[2m✓[22m[39m BookingsPage[2m > [22mshows loading state while fetching /bookings/me [33m 928[2mms[22m[39m
+   [33m[2m✓[22m[39m BookingsPage[2m > [22mshows welcome card, stat cards and empty state when there are no bookings [33m 302[2mms[22m[39m
+   [33m[2m✓[22m[39m BookingsPage[2m > [22mlists confirmed bookings and cancels one on confirm (reloads the list from the backend) [33m 622[2mms[22m[39m
+   [33m[2m✓[22m[39m BookingsPage[2m > [22mshows the backend error inline when cancellation fails and keeps the row [33m 478[2mms[22m[39m
+   [33m[2m✓[22m[39m BookingsPage[2m > [22mshows a cancelled booking with a Cancelled badge and no cancel button [33m 619[2mms[22m[39m
+   [33m[2m✓[22m[39m BookingsPage[2m > [22mshows stat totals across the booking list [33m 408[2mms[22m[39m
+   [33m[2m✓[22m[39m BookingsPage[2m > [22mdisabled Cancel Booking button when the booking is not cancellable [33m 319[2mms[22m[39m
+   [33m[2m✓[22m[39m BookingsPage[2m > [22mrenders a CANCELLED badge with readable dark-mode text [33m 1115[2mms[22m[39m
+   [33m[2m✓[22m[39m BookingsPage[2m > [22mrenders the booking reference in a readable dark-mode color [33m 513[2mms[22m[39m
+   [33m[2m✓[22m[39m BookingsPage[2m > [22mrenders the Recent Activity value small and on one line [33m 354[2mms[22m[39m
+ [32m✓[39m src/pages/RegisterPage.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[33m 2978[2mms[22m[39m
+   [33m[2m✓[22m[39m RegisterPage[2m > [22mposts name, email and password and navigates to /login on success [33m 2531[2mms[22m[39m
+   [33m[2m✓[22m[39m RegisterPage[2m > [22mshows the backend error message and stays on /register when registration fails [33m 416[2mms[22m[39m
+ [32m✓[39m src/pages/EventDetailsPage.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[33m 8043[2mms[22m[39m
+   [33m[2m✓[22m[39m EventDetailsPage[2m > [22mloads the event from GET /events and renders its details [33m 2052[2mms[22m[39m
+   [33m[2m✓[22m[39m EventDetailsPage[2m > [22mrenders the event under React StrictMode without getting stuck loading [33m 908[2mms[22m[39m
+   [33m[2m✓[22m[39m EventDetailsPage[2m > [22mkeeps the ticket quantity within 1..seatsAvailable [33m 752[2mms[22m[39m
+   [33m[2m✓[22m[39m EventDetailsPage[2m > [22mshows the line total as quantity x price [33m 929[2mms[22m[39m
+   [33m[2m✓[22m[39m EventDetailsPage[2m > [22mhides the booking card once the event has started (fake-timer clock) [33m 527[2mms[22m[39m
+   [33m[2m✓[22m[39m EventDetailsPage[2m > [22mposts exactly { tickets: n } and shows a success toast with the BKG- reference [33m 1318[2mms[22m[39m
+   [33m[2m✓[22m[39m EventDetailsPage[2m > [22mshows the backend error inline when booking fails (409) [33m 885[2mms[22m[39m
+ [32m✓[39m src/auth/AuthContext.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[33m 3834[2mms[22m[39m
+   [33m[2m✓[22m[39m AuthContext[2m > [22mlogin stores token + user in localStorage and sets the client token [33m 886[2mms[22m[39m
+   [33m[2m✓[22m[39m AuthContext[2m > [22mlogout clears localStorage and the client token [33m 953[2mms[22m[39m
+   [33m[2m✓[22m[39m AuthContext[2m > [22mclears the session and navigates to /login when the registered 401 handler fires [33m 659[2mms[22m[39m
+   [33m[2m✓[22m[39m ProtectedRoute[2m > [22mrenders children when authenticated [33m 392[2mms[22m[39m
+ [32m✓[39m src/pages/ExplorePageBookNow.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 5151[2mms[22m[39m
+   [33m[2m✓[22m[39m Explore Book Now navigation[2m > [22mevery Book Now button links to /events/:id and clicking shows the details page [33m 5012[2mms[22m[39m
+ [32m✓[39m src/pages/BookingFlow.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 4668[2mms[22m[39m
+   [33m[2m✓[22m[39m booking flow (StrictMode)[2m > [22mExplore card Book Now -> details page -> qty stepper -> Book Tickets -> POST { tickets: n } -> BKG- toast [33m 4658[2mms[22m[39m
+ [32m✓[39m src/pages/HomePage.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 6800[2mms[22m[39m
+   [33m[2m✓[22m[39m HomePage[2m > [22mguest: shows hero, category tiles and sign-in prompt, makes no API call [33m 2913[2mms[22m[39m
+   [33m[2m✓[22m[39m HomePage[2m > [22mguest: clicking Explore navigates to /events [33m 709[2mms[22m[39m
+   [33m[2m✓[22m[39m HomePage[2m > [22muser: fetches /events, shows category tile counts and featured cards [33m 1369[2mms[22m[39m
+   [33m[2m✓[22m[39m HomePage[2m > [22muser: clicking Book Now on an event card navigates to /events/:id (StrictMode) [33m 1321[2mms[22m[39m
+ [31m❯[39m src/pages/AdminPage.test.tsx [2m([22m[2m13 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[33m 7076[2mms[22m[39m
+[31m   [31m×[31m AdminPage[2m > [22mshows the admin shell with stat cards and a create-event form[39m[33m 2811[2mms[22m[39m
+[31m     → Unable to find an element by: [data-testid="stat-total-events"]
+
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div>[31m
+    [36m<div[31m
+      [33mclass[31m=[32m"min-h-screen bg-evt-bg px-4 py-16"[31m
+      [33mdata-testid[31m=[32m"admin-page"[31m
+    [36m>[31m
+      [36m<div[31m
+        [33mclass[31m=[32m"max-w-3xl mx-auto"[31m
+      [36m>[31m
+        [36m<h2[31m
+          [33mclass[31m=[32m"text-2xl font-bold text-evt-text mb-6"[31m
+          [33mdata-testid[31m=[32m"admin-heading"[31m
+        [36m>[31m
+          [0mAdmin Dashboard[0m
+        [36m</h2>[31m
+        [36m<p[31m
+          [33mclass[31m=[32m"text-evt-secondary"[31m
+          [33mdata-testid[31m=[32m"admin-loading"[31m
+        [36m>[31m
+          [0mLoading events…[0m
+        [36m</p>[31m
+      [36m</div>[31m
+    [36m</div>[31m
+  [36m</div>[31m
+[36m</body>[31m[39m
+   [33m[2m✓[22m[39m AdminPage[2m > [22mloads the events and renders the stat cards under StrictMode [33m 1665[2mms[22m[39m
+   [33m[2m✓[22m[39m AdminPage[2m > [22mcreates an event and lists it, with a success toast [33m 1290[2mms[22m[39m
+   [33m[2m✓[22m[39m AdminPage[2m > [22mrenders event prices with formatMoney (rupees, ₹ symbol, two decimals) [33m 651[2mms[22m[39m
+   [32m✓[39m AdminPage[2m > [22mgives the Create event and Reset buttons horizontal padding[32m 19[2mms[22m[39m
+   [32m✓[39m AdminPage[2m > [22mshows the backend error inline when creation fails and adds nothing[32m 63[2mms[22m[39m
+   [32m✓[39m AdminPage[2m > [22madds seats to an event (atomic increment) and updates the row[32m 108[2mms[22m[39m
+   [32m✓[39m AdminPage[2m > [22mupdates an event via PUT without seatsAvailable and refreshes the row[32m 141[2mms[22m[39m
+   [32m✓[39m AdminPage[2m > [22mshows stat cards: total events and available tickets (no Total Bookings card)[32m 47[2mms[22m[39m
+   [32m✓[39m AdminPage[2m > [22mshows Add seats, Edit and Delete on every row (visible, not hidden on mobile)[32m 31[2mms[22m[39m
+   [32m✓[39m AdminPage[2m > [22mdeletes an event on confirm and shows a toast[32m 107[2mms[22m[39m
+   [32m✓[39m AdminPage[2m > [22mdismisses the delete dialog without deleting when No is clicked[32m 54[2mms[22m[39m
+   [32m✓[39m AdminPage[2m > [22mshows the backend error inline when delete fails (409) and keeps the row[32m 86[2mms[22m[39m
+ [32m✓[39m src/pages/ExplorePage.test.tsx [2m([22m[2m17 tests[22m[2m)[22m[33m 7501[2mms[22m[39m
+   [33m[2m✓[22m[39m ExplorePage[2m > [22mloads upcoming events from GET /events when no filters are set [33m 3313[2mms[22m[39m
+   [33m[2m✓[22m[39m ExplorePage[2m > [22mrenders an event whose date is in the past as Started [33m 758[2mms[22m[39m
+   [33m[2m✓[22m[39m ExplorePage[2m > [22mdebounces filter changes and calls GET /events/search with built query [33m 511[2mms[22m[39m
+   [33m[2m✓[22m[39m ExplorePage[2m > [22mfilters by category chip [33m 573[2mms[22m[39m
+   [33m[2m✓[22m[39m ExplorePage[2m > [22mfilters by date preset (Next 7 days) [33m 456[2mms[22m[39m
+   [33m[2m✓[22m[39m ExplorePage[2m > [22mguards minPrice > maxPrice with an inline message and no search call [33m 655[2mms[22m[39m
+   [33m[2m✓[22m[39m ExplorePage[2m > [22mkeeps filter input mounted and results visible while a re-search debounces [33m 571[2mms[22m[39m
 [90mstdout[2m | src/utils/color-contrast.test.ts[2m > [22m[2mEVENTIFY dark-mode contrast[2m > [22m[2mmeets 4.5:1 against 'background (evt.bg)' for every text token
 [22m[39mtext (evt.text) on #0F131D: 14.40:1
 secondary (evt.secondary) on #0F131D: 10.93:1
@@ -114,53 +195,58 @@ muted (evt.muted) on #0F131D: 5.84:1
 secondary (evt.secondary) on #171B26: 10.13:1
 muted (evt.muted) on #171B26: 5.41:1
 
- [32m✓[39m src/utils/color-contrast.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 8[2mms[22m[39m
- [32m✓[39m src/utils/seats.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 7[2mms[22m[39m
  [32m✓[39m src/utils/booking-reference.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m src/utils/seats.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m src/utils/color-contrast.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 7[2mms[22m[39m
 
-[2m Test Files [22m [1m[32m22 passed[39m[22m[90m (22)[39m
-[2m      Tests [22m [1m[32m133 passed[39m[22m[90m (133)[39m
-[2m   Start at [22m 15:42:20
-[2m   Duration [22m 12.75s[2m (transform 3.41s, setup 19.55s, collect 20.28s, tests 9.84s, environment 92.83s, prepare 11.82s)[22m
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
 
-[34m % [39m[2mCoverage report from [22m[33mv8[39m
--------------------|---------|----------|---------|---------|-------------------
-File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
--------------------|---------|----------|---------|---------|-------------------
-All files          |   90.61 |    87.06 |   83.06 |   90.61 |                   
- frontend          |       0 |        0 |       0 |       0 |                   
-  ...css.config.js |       0 |        0 |       0 |       0 | 1-6               
-  ...ind.config.js |       0 |        0 |       0 |       0 | 1-106             
- frontend/src      |       0 |        0 |       0 |       0 |                   
-  App.tsx          |       0 |        0 |       0 |       0 | 1-64              
-  main.tsx         |       0 |        0 |       0 |       0 | 1-16              
- frontend/src/api  |     100 |    89.47 |     100 |     100 |                   
-  client.ts        |     100 |    89.47 |     100 |     100 | 32,37             
- frontend/src/auth |   95.14 |    88.23 |     100 |   95.14 |                   
-  AdminRoute.tsx   |     100 |      100 |     100 |     100 |                   
-  AuthContext.tsx  |   92.64 |    76.47 |     100 |   92.64 | 34-35,63,81,100   
-  ...ctedRoute.tsx |     100 |      100 |     100 |     100 |                   
- ...src/components |   99.13 |    94.11 |   73.68 |   99.13 |                   
-  ...goryImage.tsx |     100 |      100 |     100 |     100 |                   
-  Footer.tsx       |     100 |      100 |     100 |     100 |                   
-  Layout.tsx       |     100 |      100 |     100 |     100 |                   
-  Navbar.tsx       |   99.34 |    88.88 |   44.44 |   99.34 | 120               
-  Toast.tsx        |     100 |      100 |     100 |     100 |                   
-  useToast.tsx     |   91.66 |     87.5 |     100 |   91.66 | 31-32             
- ...tend/src/pages |   97.36 |    85.64 |   85.36 |   97.36 |                   
-  AdminPage.tsx    |   94.29 |     79.8 |   79.41 |   94.29 | ...95-397,459,504 
-  BookingsPage.tsx |   98.09 |    81.66 |     100 |   98.09 | ...33-334,342-343 
-  ...tailsPage.tsx |   98.16 |    83.05 |     100 |   98.16 | 67-69,83,335      
-  ExplorePage.tsx  |   98.22 |     91.4 |   79.16 |   98.22 | ...49-150,537-538 
-  HomePage.tsx     |   98.96 |    93.33 |     100 |   98.96 | 55,117            
-  LoginPage.tsx    |     100 |    88.88 |     100 |     100 | 31                
-  RegisterPage.tsx |     100 |    85.71 |     100 |     100 | 30                
- ...tend/src/utils |     100 |      100 |     100 |     100 |                   
-  ...-reference.ts |     100 |      100 |     100 |     100 |                   
-  ...arch-query.ts |     100 |      100 |     100 |     100 |                   
-  debounce.ts      |     100 |      100 |     100 |     100 |                   
-  format.ts        |     100 |      100 |     100 |     100 |                   
-  seats.ts         |     100 |      100 |     100 |     100 |                   
--------------------|---------|----------|---------|---------|-------------------
+[41m[1m FAIL [22m[49m src/pages/AdminPage.test.tsx[2m > [22mAdminPage[2m > [22mshows the admin shell with stat cards and a create-event form
+[31m[1mTestingLibraryElementError[22m: Unable to find an element by: [data-testid="stat-total-events"]
 
-Report saved to /c/Users/divya/Downloads/Java Projects/event-booking/test-report.txt
+Ignored nodes: comments, script, style
+[36m<body>[31m
+  [36m<div>[31m
+    [36m<div[31m
+      [33mclass[31m=[32m"min-h-screen bg-evt-bg px-4 py-16"[31m
+      [33mdata-testid[31m=[32m"admin-page"[31m
+    [36m>[31m
+      [36m<div[31m
+        [33mclass[31m=[32m"max-w-3xl mx-auto"[31m
+      [36m>[31m
+        [36m<h2[31m
+          [33mclass[31m=[32m"text-2xl font-bold text-evt-text mb-6"[31m
+          [33mdata-testid[31m=[32m"admin-heading"[31m
+        [36m>[31m
+          [0mAdmin Dashboard[0m
+        [36m</h2>[31m
+        [36m<p[31m
+          [33mclass[31m=[32m"text-evt-secondary"[31m
+          [33mdata-testid[31m=[32m"admin-loading"[31m
+        [36m>[31m
+          [0mLoading events…[0m
+        [36m</p>[31m
+      [36m</div>[31m
+    [36m</div>[31m
+  [36m</div>[31m
+[36m</body>[31m[39m
+[90m [2m❯[22m Object.getElementError node_modules/@testing-library/dom/dist/config.js:[2m37:19[22m[39m
+[90m [2m❯[22m node_modules/@testing-library/dom/dist/query-helpers.js:[2m76:38[22m[39m
+[90m [2m❯[22m node_modules/@testing-library/dom/dist/query-helpers.js:[2m52:17[22m[39m
+[90m [2m❯[22m node_modules/@testing-library/dom/dist/query-helpers.js:[2m95:19[22m[39m
+[36m [2m❯[22m src/pages/AdminPage.test.tsx:[2m66:19[22m[39m
+    [90m 64| [39m      expect(screen.getByTestId('admin-heading')).toHaveTextContent('A…
+    [90m 65| [39m    )[33m;[39m
+    [90m 66| [39m    expect(screen.getByTestId('stat-total-events')).toHaveTextContent(…
+    [90m   | [39m                  [31m^[39m
+    [90m 67| [39m    expect(screen.getByTestId('stat-available-tickets')).toHaveTextCon…
+    [90m 68| [39m    [34mexpect[39m(screen[33m.[39m[34mgetByTestId[39m([32m'create-name'[39m))[33m.[39m[34mtoBeInTheDocument[39m()[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m21 passed[39m[22m[90m (22)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m137 passed[39m[22m[90m (138)[39m
+[2m   Start at [22m 18:01:17
+[2m   Duration [22m 29.17s[2m (transform 22.45s, setup 26.43s, collect 133.85s, tests 61.94s, environment 158.31s, prepare 19.38s)[22m
+
