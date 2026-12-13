@@ -5,7 +5,6 @@ import { useAuth } from '../auth/AuthContext';
 const DESKTOP_LINKS = [
   { to: '/', label: 'Home', testid: 'nav-home' },
   { to: '/events', label: 'Explore Events', testid: 'nav-explore' },
-  { to: '/bookings', label: 'My Bookings', testid: 'nav-bookings' },
 ];
 
 const navLink = 'text-sm text-evt-secondary hover:text-evt-text transition-colors';
@@ -35,6 +34,13 @@ export function Navbar() {
           {link.label}
         </Link>
       ))}
+      <Link
+        to="/bookings"
+        onClick={() => setOpen(false)}
+        className="block text-sm text-evt-secondary hover:text-evt-text"
+      >
+        My Bookings
+      </Link>
       {user?.role === 'ADMIN' && (
         <Link
           to="/admin"

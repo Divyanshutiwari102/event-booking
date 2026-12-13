@@ -77,6 +77,16 @@ describe('Navbar', () => {
     await waitFor(() => expect(screen.getByTestId('nav-admin')).toBeInTheDocument());
   });
 
+  it('shows My Bookings exactly once for a logged-in user', () => {
+    renderNavbar(userFixture);
+    expect(screen.getAllByTestId('nav-bookings')).toHaveLength(1);
+  });
+
+  it('does not show My Bookings for a guest', () => {
+    renderNavbar(null);
+    expect(screen.queryByTestId('nav-bookings')).toBeNull();
+  });
+
   it('navigates on desktop links', () => {
     renderNavbar(null, '/');
     fireEvent.click(screen.getByTestId('nav-explore'));
