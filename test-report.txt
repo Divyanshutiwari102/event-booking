@@ -1,6 +1,6 @@
 ==============================================
  Event Booking — Test Report
- Generated: 2026-12-13T12:47:04Z
+ Generated: 2026-12-13T13:54:54Z
 ==============================================
 
 --- Backend (NestJS + Jest + Supertest) ---
@@ -8,8 +8,8 @@
 > backend@1.0.0 test
 > jest --coverage
 
-PASS src/events/events.e2e.spec.ts (9.429 s)
-PASS src/bookings/bookings.e2e.spec.ts (6.396 s)
+PASS src/events/events.e2e.spec.ts (10.763 s)
+PASS src/bookings/bookings.e2e.spec.ts (7.634 s)
 PASS src/auth/auth.e2e.spec.ts
 PASS src/main.spec.ts
 PASS src/auth/auth.service.spec.ts
@@ -21,7 +21,7 @@ PASS src/seed.spec.ts
 ---------------------------------|---------|----------|---------|---------|-------------------
 File                             | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
 ---------------------------------|---------|----------|---------|---------|-------------------
-All files                        |   90.96 |     77.1 |   93.15 |   91.18 |                   
+All files                        |    90.8 |    76.81 |   93.15 |   91.22 |                   
  src                             |   45.65 |    33.33 |   44.44 |    47.5 |                   
   app-config.ts                  |     100 |      100 |     100 |     100 |                   
   app.controller.ts              |       0 |        0 |       0 |       0 | 1-10              
@@ -63,16 +63,16 @@ All files                        |   90.96 |     77.1 |   93.15 |   91.18 |
   events.controller.ts           |     100 |       75 |     100 |     100 | 36-76             
   events.module.ts               |     100 |      100 |     100 |     100 |                   
   events.service.ts              |   93.97 |    91.07 |     100 |   95.58 | 74,140,156        
- src/events/dto                  |     100 |     87.5 |     100 |     100 |                   
+ src/events/dto                  |   97.87 |    81.81 |     100 |     100 |                   
   create-event.dto.ts            |     100 |    92.85 |     100 |     100 | 12                
   search-event.dto.ts            |     100 |      100 |     100 |     100 |                   
-  update-event.dto.ts            |     100 |       50 |     100 |     100 | 10                
+  update-event.dto.ts            |   92.85 |     62.5 |     100 |     100 | 10-40             
 ---------------------------------|---------|----------|---------|---------|-------------------
 
 Test Suites: 10 passed, 10 total
 Tests:       137 passed, 137 total
 Snapshots:   0 total
-Time:        26.424 s, estimated 28 s
+Time:        33.464 s, estimated 36 s
 Ran all test suites.
 
 --- Frontend (React + Vitest + React Testing Library) ---
@@ -80,31 +80,32 @@ Ran all test suites.
 [1m[46m RUN [49m[22m [36mv3.2.7 [39m[90mC:/Users/divya/Downloads/Java Projects/event-booking/frontend[39m
       [2mCoverage enabled with [22m[33mv8[39m
 
- [32m✓[39m src/utils/debounce.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 12[2mms[22m[39m
- [32m✓[39m src/utils/build-search-query.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 8[2mms[22m[39m
- [32m✓[39m src/utils/format.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 55[2mms[22m[39m
- [32m✓[39m src/api/client.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 12[2mms[22m[39m
- [32m✓[39m src/api/client-base-url.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 14[2mms[22m[39m
- [32m✓[39m src/components/CategoryImage.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[32m 133[2mms[22m[39m
- [32m✓[39m src/components/Toast.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[32m 164[2mms[22m[39m
- [32m✓[39m src/pages/RegisterPage.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[32m 204[2mms[22m[39m
- [32m✓[39m src/pages/LoginPage.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[32m 227[2mms[22m[39m
- [32m✓[39m src/components/Navbar.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[33m 356[2mms[22m[39m
- [32m✓[39m src/pages/ExplorePageBookNow.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 351[2mms[22m[39m
-   [33m[2m✓[22m[39m Explore Book Now navigation[2m > [22mevery Book Now button links to /events/:id and clicking shows the details page [33m 348[2mms[22m[39m
- [32m✓[39m src/pages/BookingFlow.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 377[2mms[22m[39m
-   [33m[2m✓[22m[39m booking flow (StrictMode)[2m > [22mExplore card Book Now -> details page -> qty stepper -> Book Tickets -> POST { tickets: n } -> BKG- toast [33m 374[2mms[22m[39m
- [32m✓[39m src/auth/AuthContext.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[33m 325[2mms[22m[39m
- [32m✓[39m src/components/Layout.test.tsx [2m([22m[2m1 test[22m[2m)[22m[32m 117[2mms[22m[39m
- [32m✓[39m src/pages/HomePage.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 642[2mms[22m[39m
- [32m✓[39m src/pages/EventDetailsPage.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[33m 715[2mms[22m[39m
-   [33m[2m✓[22m[39m EventDetailsPage[2m > [22mloads the event from GET /events and renders its details [33m 305[2mms[22m[39m
- [32m✓[39m src/pages/BookingsPage.test.tsx [2m([22m[2m14 tests[22m[2m)[22m[33m 966[2mms[22m[39m
- [32m✓[39m src/pages/AdminPage.test.tsx [2m([22m[2m13 tests[22m[2m)[22m[33m 1296[2mms[22m[39m
-   [33m[2m✓[22m[39m AdminPage[2m > [22mupdates an event via PUT without seatsAvailable and refreshes the row [33m 382[2mms[22m[39m
- [32m✓[39m src/pages/ExplorePage.test.tsx [2m([22m[2m17 tests[22m[2m)[22m[33m 1604[2mms[22m[39m
-   [33m[2m✓[22m[39m ExplorePage[2m > [22mkeeps filter input mounted and results visible while a re-search debounces [33m 546[2mms[22m[39m
- [32m✓[39m src/utils/seats.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m src/utils/format.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 80[2mms[22m[39m
+ [32m✓[39m src/pages/EventDetailsPage.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[33m 1163[2mms[22m[39m
+   [33m[2m✓[22m[39m EventDetailsPage[2m > [22mloads the event from GET /events and renders its details [33m 501[2mms[22m[39m
+ [32m✓[39m src/utils/build-search-query.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m src/utils/debounce.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32m✓[39m src/components/CategoryImage.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[32m 201[2mms[22m[39m
+ [32m✓[39m src/api/client-base-url.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32m✓[39m src/components/Toast.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[32m 158[2mms[22m[39m
+ [32m✓[39m src/auth/AuthContext.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[33m 505[2mms[22m[39m
+ [32m✓[39m src/pages/LoginPage.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 337[2mms[22m[39m
+ [32m✓[39m src/pages/ExplorePageBookNow.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 434[2mms[22m[39m
+   [33m[2m✓[22m[39m Explore Book Now navigation[2m > [22mevery Book Now button links to /events/:id and clicking shows the details page [33m 431[2mms[22m[39m
+ [32m✓[39m src/pages/BookingFlow.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 503[2mms[22m[39m
+   [33m[2m✓[22m[39m booking flow (StrictMode)[2m > [22mExplore card Book Now -> details page -> qty stepper -> Book Tickets -> POST { tickets: n } -> BKG- toast [33m 498[2mms[22m[39m
+ [32m✓[39m src/pages/RegisterPage.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[32m 219[2mms[22m[39m
+ [32m✓[39m src/pages/ExplorePageNavigation.test.tsx [2m([22m[2m19 tests[22m[2m)[22m[33m 2125[2mms[22m[39m
+   [33m[2m✓[22m[39m ExplorePage: browser URL stays on /events when filters change[2m > [22mkeeps the URL at /events when typing the event name filter [33m 346[2mms[22m[39m
+ [32m✓[39m src/components/Navbar.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[33m 532[2mms[22m[39m
+ [32m✓[39m src/pages/HomePage.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 866[2mms[22m[39m
+ [32m✓[39m src/components/Layout.test.tsx [2m([22m[2m1 test[22m[2m)[22m[32m 166[2mms[22m[39m
+ [32m✓[39m src/pages/BookingsPage.test.tsx [2m([22m[2m14 tests[22m[2m)[22m[33m 1001[2mms[22m[39m
+ [32m✓[39m src/pages/AdminPage.test.tsx [2m([22m[2m13 tests[22m[2m)[22m[33m 1292[2mms[22m[39m
+ [32m✓[39m src/pages/ExplorePage.test.tsx [2m([22m[2m17 tests[22m[2m)[22m[33m 1789[2mms[22m[39m
+   [33m[2m✓[22m[39m ExplorePage[2m > [22mkeeps filter input mounted and results visible while a re-search debounces [33m 584[2mms[22m[39m
+ [32m✓[39m src/api/client.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m src/utils/seats.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 5[2mms[22m[39m
 [90mstdout[2m | src/utils/color-contrast.test.ts[2m > [22m[2mEVENTIFY dark-mode contrast[2m > [22m[2mmeets 4.5:1 against 'background (evt.bg)' for every text token
 [22m[39mtext (evt.text) on #0F131D: 14.40:1
 secondary (evt.secondary) on #0F131D: 10.93:1
@@ -115,24 +116,24 @@ muted (evt.muted) on #0F131D: 5.84:1
 secondary (evt.secondary) on #171B26: 10.13:1
 muted (evt.muted) on #171B26: 5.41:1
 
- [32m✓[39m src/utils/booking-reference.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 3[2mms[22m[39m
- [32m✓[39m src/utils/color-contrast.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m src/utils/color-contrast.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m src/utils/booking-reference.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 5[2mms[22m[39m
 
-[2m Test Files [22m [1m[32m22 passed[39m[22m[90m (22)[39m
-[2m      Tests [22m [1m[32m138 passed[39m[22m[90m (138)[39m
-[2m   Start at [22m 18:17:35
-[2m   Duration [22m 7.15s[2m (transform 3.43s, setup 8.77s, collect 13.55s, tests 7.59s, environment 50.50s, prepare 6.88s)[22m
+[2m Test Files [22m [1m[32m23 passed[39m[22m[90m (23)[39m
+[2m      Tests [22m [1m[32m157 passed[39m[22m[90m (157)[39m
+[2m   Start at [22m 19:25:32
+[2m   Duration [22m 15.25s[2m (transform 2.34s, setup 19.05s, collect 15.47s, tests 11.45s, environment 135.28s, prepare 10.61s)[22m
 
 [34m % [39m[2mCoverage report from [22m[33mv8[39m
 -------------------|---------|----------|---------|---------|-------------------
 File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
 -------------------|---------|----------|---------|---------|-------------------
-All files          |   90.61 |    87.06 |   83.06 |   90.61 |                   
+All files          |   90.65 |    87.99 |   84.25 |   90.65 |                   
  frontend          |       0 |        0 |       0 |       0 |                   
   ...css.config.js |       0 |        0 |       0 |       0 | 1-6               
   ...ind.config.js |       0 |        0 |       0 |       0 | 1-106             
  frontend/src      |       0 |        0 |       0 |       0 |                   
-  App.tsx          |       0 |        0 |       0 |       0 | 1-64              
+  App.tsx          |       0 |        0 |       0 |       0 | 1-68              
   main.tsx         |       0 |        0 |       0 |       0 | 1-16              
  frontend/src/api  |     100 |    89.47 |     100 |     100 |                   
   client.ts        |     100 |    89.47 |     100 |     100 | 32,37             
@@ -147,11 +148,11 @@ All files          |   90.61 |    87.06 |   83.06 |   90.61 |
   Navbar.tsx       |   99.34 |    88.88 |   44.44 |   99.34 | 120               
   Toast.tsx        |     100 |      100 |     100 |     100 |                   
   useToast.tsx     |   91.66 |     87.5 |     100 |   91.66 | 31-32             
- ...tend/src/pages |   97.36 |    85.64 |   85.36 |   97.36 |                   
-  AdminPage.tsx    |   94.28 |     79.8 |   79.41 |   94.28 | ...93-395,457,502 
+ ...tend/src/pages |    97.5 |    86.94 |   87.05 |    97.5 |                   
+  AdminPage.tsx    |    94.2 |    79.43 |   72.97 |    94.2 | ...01-403,465,510 
   BookingsPage.tsx |   98.09 |    81.66 |     100 |   98.09 | ...33-334,342-343 
   ...tailsPage.tsx |   98.16 |    83.05 |     100 |   98.16 | 67-69,83,335      
-  ExplorePage.tsx  |   98.22 |     91.4 |   79.16 |   98.22 | ...49-150,537-538 
+  ExplorePage.tsx  |   99.11 |    95.52 |   95.83 |   99.11 | 149-150,540-541   
   HomePage.tsx     |   98.96 |    93.33 |     100 |   98.96 | 55,117            
   LoginPage.tsx    |     100 |    88.88 |     100 |     100 | 31                
   RegisterPage.tsx |     100 |    85.71 |     100 |     100 | 30                
