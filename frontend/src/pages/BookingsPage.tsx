@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import client from '../api/client';
 import { formatDateShort, formatEventDate, formatMoney } from '../utils/format';
+import { bookingReference } from '../utils/booking-reference';
 import { useToast } from '../components/useToast.tsx';
 
 export interface BookingEvent {
@@ -22,13 +23,6 @@ export interface Booking {
   status: 'CONFIRMED' | 'CANCELLED';
   bookedAt: string;           // ISO-8601 instant
   cancellable: boolean;       // can still be cancelled (event hasn't started, current user)
-}
-
-/**
- * Counter-reference shown next to a booking id, e.g. b1 -> BKG-B1.
- */
-function bookingReference(id: string): string {
-  return `BKG-${id.toUpperCase()}`;
 }
 
 /**
@@ -165,7 +159,7 @@ export function BookingsPage() {
           </article>
           <article data-testid="stat-recent-activity" className="rounded-lg border border-evt-border bg-evt-surface p-6 flex flex-col gap-1.5">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-label-md font-semibold text-evt-secondary">Recent Activity</span>
+              <span className="text-label-md font-semibold text-evt-secondary whitespace-nowrap">Recent Activity</span>
               <span className="material-symbols-outlined text-evt-text">history</span>
             </div>
             {activity ? (
@@ -236,7 +230,8 @@ export function BookingsPage() {
                 >
                   <div className="flex flex-col md:flex-row md:items-center gap-4 w-full md:w-auto">
                     <span
-                      className="mono-md font-medium text-evt-primary"
+                      data-testid={`booking-ref-${booking.id}`}
+                      className="mono-md font-medium text-evt-text"
                     >
                       {bookingReference(booking.id)}
                     </span>
@@ -244,7 +239,7 @@ export function BookingsPage() {
                       data-testid={`booking-status-${booking.id}`}
                       className={`rounded-full border px-3 py-0.5 text-[11px] font-semibold ${
                         isConfirmed
-                          ? 'border-evt-success-bg text-evt-success-bg'
+                          ? 'border-evt-success-bg bg-evt-success-bg/10 text-evt-success-text'
                           : 'border-evt-error-bg text-evt-error-bg'
                       }`}
                     >
