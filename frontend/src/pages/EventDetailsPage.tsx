@@ -5,7 +5,7 @@ import { formatMoney, formatEventDate } from '../utils/format';
 import { seatStatus } from '../utils/seats';
 import { bookingReference } from '../utils/booking-reference';
 import { useToast } from '../components/useToast.tsx';
-import { CategoryImage } from '../components/CategoryImage';
+import { CategoryImage, imageForEventCode } from '../components/CategoryImage';
 
 export interface Event {
   id: string;
@@ -187,8 +187,9 @@ export function EventDetailsPage() {
             <CategoryImage
               category={event.category}
               alt={event.name}
+              src={imageForEventCode(event.eventCode)}
               className="mb-4 max-h-64 mx-auto"
-              data-testid="event-image"
+              testid="event-image"
             />
             <div className="flex flex-wrap gap-2 mb-6">
               <span

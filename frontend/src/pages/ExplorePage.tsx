@@ -4,7 +4,7 @@ import client from '../api/client';
 import { buildSearchQuery, localDateString } from '../utils/build-search-query';
 import { formatMoney, formatEventDate } from '../utils/format';
 import { seatStatus } from '../utils/seats';
-import { CategoryImage } from '../components/CategoryImage';
+import { CategoryImage, imageForEventCode } from '../components/CategoryImage';
 
 const DEBOUNCE_MS = 400;
 
@@ -452,6 +452,7 @@ export function ExplorePage() {
                 <CategoryImage
                   category={event.category}
                   alt={event.name}
+                  src={imageForEventCode(event.eventCode)}
                   className="mb-3"
                   testid={`event-image-${event.id}`}
                 />

@@ -4,7 +4,7 @@ import { useAuth } from '../auth/AuthContext';
 import client from '../api/client';
 import { formatMoney, formatEventDate } from '../utils/format';
 import { seatStatus } from '../utils/seats';
-import { CategoryImage } from '../components/CategoryImage';
+import { CategoryImage, IMAGE_BY_CATEGORY } from '../components/CategoryImage';
 
 export interface Event {
   id: string;
@@ -175,6 +175,7 @@ export function HomePage() {
                 <CategoryImage
                   category={tile.value}
                   alt={`${tile.label} category`}
+                  src={IMAGE_BY_CATEGORY[tile.value][0]}
                   testid={`home-category-image-${tile.value}`}
                 />
                 <span
