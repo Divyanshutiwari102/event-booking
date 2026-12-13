@@ -1,18 +1,9 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { CategoryImage, imageForEventCode } from './CategoryImage';
-
-const ALL_SRCS = [
-  '/images/concert-category.jpg',
-  '/images/conference-category.jpg',
-  '/images/sports-category.jpg',
-  '/images/theatre-category.jpg',
-  '/images/champions-derby-north-vs-south.jpg',
-  '/images/midnight-resonance-world-tour.jpg',
-  '/images/neon-horizon-music-festival.jpg',
-  '/images/nexus-ai-cloud-summit-2026.jpg',
-  '/images/t20-champions-night-clash.jpg',
-  '/images/the-glass-symphony-live-on-stage.jpg',
-];
+import {
+  CategoryImage,
+  IMAGE_BY_CATEGORY,
+  imageForEventCode,
+} from './CategoryImage';
 
 describe('CategoryImage', () => {
   it('renders the given image src with lazy loading and alt text', () => {
@@ -40,7 +31,13 @@ describe('CategoryImage', () => {
   });
 
   it('falls back to a gradient card with the category icon when the image fails to load', () => {
-    render(<CategoryImage src="/images/conference-category.jpg" category="conference" alt="Conference poster" />);
+    render(
+      <CategoryImage
+        src="/images/conference-category.jpg"
+        category="conference"
+        alt="Conference poster"
+      />,
+    );
     const wrapper = screen.getByTestId('category-image-conference');
     const img = wrapper.querySelector('img') as HTMLImageElement;
     expect(img).toBeInTheDocument();
@@ -50,6 +47,17 @@ describe('CategoryImage', () => {
     expect(wrapper.querySelector('img')).toBeNull();
     expect(wrapper).toHaveTextContent('☰');
     expect(wrapper).toHaveAttribute('aria-label', 'Conference poster');
+  });
+
+  it('shows the gradient fallback (no img tag) when no image is available, e.g. unknown category', () => {
+    render(<CategoryImage src={null} category="comedy" alt="Comedy poster" />);
+    const wrapper = screen.getByTestId('category-image-comedy');
+    expect(wrapper.querySelector('img')).toBeNull();
+    expect(wrapper).toHaveTextContent('●');
+    expect(wrapper.querySelector('div')?.className).toContain(
+      'bg-gradient-to-br',
+    );
+    expect(wrapper).toHaveAttribute('aria-label', 'Comedy poster');
   });
 
   it('supports all four categories with their own fallback icons', () => {
@@ -72,23 +80,66 @@ describe('CategoryImage', () => {
 });
 
 describe('imageForEventCode', () => {
-  it('picks deterministically: the same eventCode always yields the same image', () => {
-    expect(imageForEventCode('EVT-1042')).toBe(imageForEventCode('EVT-1042'));
-    expect(imageForEventCode('EVT-1053')).toBe(imageForEventCode('EVT-1053'));
+  const byCode: Record<string, string> = {
+    'EVT-1042': 'concert',
+    'EVT-1043': 'conference',
+    'EVT-1044': 'sports',
+    'EVT-1045': 'theatre',
+    'EVT-1046': 'concert',
+    'EVT-1047': 'sports',
+    'EVT-1048': 'theatre',
+    'EVT-1049': 'conference',
+    'EVT-1050': 'concert',
+    'EVT-1051': 'sports',
+    'EVT-1052': 'theatre',
+    'EVT-1053': 'concert',
+  };
+
+  it('picks an image from the eventCode number, rotated within the category', () => {
+    // 1042 % 3 = 1 → midnight-resonance-world-tour.jpg
+    expect(imageForEventCode('EVT-1042', 'concert')).toBe(
+      '/images/midnight-resonance-world-tour.jpg',
+    );
+    // 1043 % 2 = 1 → nexus-ai-cloud-summit-2026.jpg
+    expect(imageForEventCode('EVT-1043', 'conference')).toBe(
+      '/images/nexus-ai-cloud-summit-2026.jpg',
+    );
+    // 1044 % 3 = 0 → champions-derby-north-vs-south.jpg
+    expect(imageForEventCode('EVT-1044', 'sports')).toBe(
+      '/images/champions-derby-north-vs-south.jpg',
+    );
+    // 1045 % 2 = 1 → theatre-category.jpg
+    expect(imageForEventCode('EVT-1045', 'theatre')).toBe(
+      '/images/theatre-category.jpg',
+    );
   });
 
-  it('always returns one of the available images', () => {
-    for (const code of ['EVT-1042', 'EVT-1049', 'EVT-1053', 'EVT-9999']) {
-      expect(ALL_SRCS).toContain(imageForEventCode(code));
+  it('for every category, the picked image belongs to that category', () => {
+    for (const [code, category] of Object.entries(byCode)) {
+      const image = imageForEventCode(code, category);
+      expect(image).toBeDefined();
+      expect(IMAGE_BY_CATEGORY[category]).toContain(image);
     }
   });
 
-  it('spreads events across images instead of repeating one', () => {
-    const picks = new Set(
-      ['EVT-1042', 'EVT-1043', 'EVT-1044', 'EVT-1045', 'EVT-1046', 'EVT-1047'].map(
-        imageForEventCode,
-      ),
+  it('is deterministic: same eventCode and category always yield the same image', () => {
+    expect(imageForEventCode('EVT-1042', 'concert')).toBe(
+      imageForEventCode('EVT-1042', 'concert'),
     );
-    expect(picks.size).toBeGreaterThan(1);
+    expect(imageForEventCode('EVT-1053', 'concert')).toBe(
+      imageForEventCode('EVT-1053', 'concert'),
+    );
+  });
+
+  it('returns null for an unknown category so the fallback shows instead of crashing', () => {
+    expect(imageForEventCode('EVT-1042', 'comedy')).toBeNull();
+    expect(imageForEventCode('EVT-1042', '')).toBeNull();
+    expect(imageForEventCode('EVT-1042', 'unknown')).toBeNull();
+  });
+
+  it('falls back to the first image when the eventCode has no digits', () => {
+    expect(imageForEventCode('EVT-ABCD', 'concert')).toBe(
+      IMAGE_BY_CATEGORY.concert[0],
+    );
   });
 });
