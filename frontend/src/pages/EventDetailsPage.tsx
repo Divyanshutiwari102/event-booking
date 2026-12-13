@@ -53,6 +53,9 @@ export function EventDetailsPage() {
   }, []);
 
   useEffect(() => {
+    // Re-arm the guard on every StrictMode effect re-invocation so a pending
+    // load can still call setLoading(false) after the await resolves.
+    mounted.current = true;
     return () => {
       mounted.current = false;
     };
