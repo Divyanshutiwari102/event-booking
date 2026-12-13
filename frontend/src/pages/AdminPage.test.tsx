@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
+import { renderStrict } from '../../tests/main';
 import { vi } from 'vitest';
 import { AdminPage } from './AdminPage';
 import { AuthProvider } from '../auth/AuthContext';
@@ -67,6 +68,30 @@ describe('AdminPage', () => {
     expect(screen.getByTestId('create-name')).toBeInTheDocument();
     expect(screen.getByTestId('btn-create-event')).toBeInTheDocument();
     expect(screen.getByText(/No events yet/)).toBeInTheDocument();
+  });
+
+  it('loads the events and renders the stat cards under StrictMode', async () => {
+    localStorage.setItem('event_booking_token', 'tok-admin');
+    localStorage.setItem('event_booking_user', JSON.stringify(adminUser));
+    (client.get as any).mockResolvedValue({ data: [baseEvent] });
+
+    renderStrict(
+      <MemoryRouter initialEntries={['/admin']}>
+        <AuthProvider>
+          <ToastProvider>
+            <AdminPage />
+            <Toast />
+          </ToastProvider>
+        </AuthProvider>
+      </MemoryRouter>,
+    );
+
+    await waitFor(() =>
+      expect(screen.getByTestId('admin-heading')).toHaveTextContent('Admin Dashboard'),
+    );
+    await waitFor(() => expect(screen.getByTestId('stat-total-events')).toHaveTextContent('1'));
+    await waitFor(() => expect(screen.getByTestId('stat-available-tickets')).toHaveTextContent('5'));
+    expect(screen.getByTestId('event-name-ev1')).toHaveTextContent('Jazz Night');
   });
 
   it('creates an event and lists it, with a success toast', async () => {
