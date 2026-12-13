@@ -1,3 +1,4 @@
+import React from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { vi } from 'vitest';
@@ -129,6 +130,86 @@ describe('HomePage', () => {
       expect(screen.queryByTestId('home-event-card-e1')).toBeNull(),
     );
     expect(screen.getByTestId('home-event-card-e2')).toBeInTheDocument();
+  });
+
+  it('user: clicking Book Now on an event card navigates to /events/:id (StrictMode)', async () => {
+    localStorage.setItem('event_booking_token', 'tok-abc');
+    localStorage.setItem(
+      'event_booking_user',
+      JSON.stringify({ id: 'u1', email: 'a@b.com', name: 'Ada', role: 'USER' }),
+    );
+    (client.get as any).mockResolvedValueOnce({ data: [eventFixture({ id: 'e1' })] });
+
+    render(
+      <React.StrictMode>
+        <MemoryRouter initialEntries={['/']}>
+          <AuthProvider>
+            <Routes>
+              <Route path="/" element={<HomePage />} />
+              <Route
+                path="/events/:id"
+                element={<div data-testid="page-event-details">event details</div>}
+              />
+              <Route path="/events" element={<div data-testid="page-events">events</div>} />
+              <Route path="/login" element={<div data-testid="page-login">login</div>} />
+            </Routes>
+          </AuthProvider>
+        </MemoryRouter>
+      </React.StrictMode>,
+    );
+
+    await waitFor(() => expect(screen.getByTestId('home-event-card-e1')).toBeInTheDocument());
+    fireEvent.click(screen.getByTestId('home-event-book-e1'));
+    await waitFor(() => expect(screen.getByTestId('page-event-details')).toBeInTheDocument());
+  });
+
+  it('user: category tile click navigates to /events?category=concert (StrictMode)', async () => {
+    localStorage.setItem('event_booking_token', 'tok-abc');
+    localStorage.setItem(
+      'event_booking_user',
+      JSON.stringify({ id: 'u1', email: 'a@b.com', name: 'Ada', role: 'USER' }),
+    );
+    (client.get as any).mockResolvedValueOnce({ data: [eventFixture({ id: 'e1', category: 'concert' })] });
+
+    render(
+      <React.StrictMode>
+        <MemoryRouter initialEntries={['/']}>
+          <AuthProvider>
+            <Routes>
+              <Route path="/" element={<HomePage />} />
+              <Route path="/events" element={<div data-testid="page-events">events</div>} />
+            </Routes>
+          </AuthProvider>
+        </MemoryRouter>
+      </React.StrictMode>,
+    );
+
+    await waitFor(() => expect(screen.getByTestId('home-category-concert')).toBeInTheDocument());
+    fireEvent.click(screen.getByTestId('home-category-concert'));
+    await waitFor(() =>
+      expect(screen.getByTestId('page-events')).toBeInTheDocument(),
+    );
+  });
+
+  it('user: typing in the home search filters the featured events', async () => {
+    localStorage.setItem('event_booking_token', 'tok-abc');
+    localStorage.setItem(
+      'event_booking_user',
+      JSON.stringify({ id: 'u1', email: 'a@b.com', name: 'Ada', role: 'USER' }),
+    );
+    (client.get as any).mockResolvedValueOnce({
+      data: [
+        eventFixture({ id: 'e1', name: 'Jazz Night', category: 'concert' }),
+        eventFixture({ id: 'e2', name: 'Tech Talk', category: 'conference' }),
+      ],
+    });
+
+    renderHome();
+    await waitFor(() => expect(screen.getByTestId('home-event-card-e1')).toBeInTheDocument());
+
+    fireEvent.change(screen.getByTestId('home-search'), { target: { value: 'Jazz' } });
+    await waitFor(() => expect(screen.queryByTestId('home-event-card-e2')).toBeNull());
+    expect(screen.getByTestId('home-event-card-e1')).toBeInTheDocument();
   });
 
 });
