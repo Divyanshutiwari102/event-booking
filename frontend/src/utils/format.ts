@@ -19,6 +19,15 @@ export function formatMoney(rupees: number): string {
   }).format(rupees);
 }
 
+/** Format an ISO-8601 instant as a short local date: 'Dec 15, 2026'. */
+export function formatDateShort(iso: string): string {
+  return new Date(iso).toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+  });
+}
+
 /**
  * Format an ISO-8601 instant as a friendly local date/time:
  * 'Tue, Dec 15 · 7:00 PM' — weekday, month, day, then hour:minute AM/PM.
