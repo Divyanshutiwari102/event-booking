@@ -1,0 +1,206 @@
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { MemoryRouter } from 'react-router-dom';
+import { vi } from 'vitest';
+import { AdminPage } from './AdminPage';
+import { AuthProvider } from '../auth/AuthContext';
+import client, { setAuthToken } from '../api/client';
+import { ToastProvider } from '../components/useToast.tsx';
+
+vi.mock('../api/client', () => ({
+  default: { get: vi.fn(), post: vi.fn(), put: vi.fn(), delete: vi.fn() },
+  setAuthToken: vi.fn(),
+  setOnUnauthorized: vi.fn(),
+}));
+
+const adminUser = { id: 'a1', email: 'admin@eventify.test', name: 'Admin One', role: 'ADMIN' as const };
+
+const baseEvent = {
+  id: 'ev1',
+  eventCode: 'EVT-1',
+  name: 'Jazz Night',
+  venue: 'The Hall, Mumbai',
+  category: 'Concert' as const,
+  dateTime: '2026-12-20T19:00:00.000Z',
+  price: 500,
+  seatsAvailable: 5,
+};
+
+function renderAdmin() {
+  localStorage.setItem('event_booking_token', 'tok-admin');
+  localStorage.setItem('event_booking_user', JSON.stringify(adminUser));
+  return render(
+    <MemoryRouter initialEntries={['/admin']}>
+      <AuthProvider>
+        <ToastProvider>
+          <AdminPage />
+        </ToastProvider>
+      </AuthProvider>
+    </MemoryRouter>,
+  );
+}
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  (client.get as any).mockReset();
+  (client.post as any).mockReset();
+  (client.put as any).mockReset();
+  (client.delete as any).mockReset();
+  localStorage.clear();
+  setAuthToken(null);
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+describe('AdminPage', () => {
+  it('shows the admin shell with a create-event form', async () => {
+    (client.get as any).mockResolvedValueOnce({ data: [] });
+    renderAdmin();
+    await waitFor(() =>
+      expect(screen.getByTestId('admin-heading')).toHaveTextContent('Admin Dashboard'),
+    );
+    expect(screen.getByTestId('create-name')).toBeInTheDocument();
+    expect(screen.getByTestId('btn-create-event')).toBeInTheDocument();
+    expect(screen.getByText(/No events yet/)).toBeInTheDocument();
+  });
+
+  it('creates an event and lists it, with a success toast', async () => {
+    const created = { ...baseEvent, seatsAvailable: 8 };
+    (client.get as any).mockResolvedValueOnce({ data: [] });
+    (client.post as any).mockResolvedValueOnce({ data: created });
+
+    renderAdmin();
+    await waitFor(() => expect(screen.getByTestId('btn-create-event')).toBeInTheDocument());
+
+    fireEvent.change(screen.getByTestId('create-name'), { target: { value: 'Jazz Night' } });
+    fireEvent.change(screen.getByTestId('create-event-code'), { target: { value: 'EVT-1' } });
+    fireEvent.change(screen.getByTestId('create-venue'), { target: { value: 'The Hall, Mumbai' } });
+    fireEvent.change(screen.getByTestId('create-category'), { target: { value: 'Concert' } });
+    fireEvent.change(screen.getByTestId('create-datetime'), { target: { value: '2026-12-20T19:00' } });
+    fireEvent.change(screen.getByTestId('create-price'), { target: { value: '500' } });
+    fireEvent.change(screen.getByTestId('create-seats'), { target: { value: '8' } });
+
+    fireEvent.click(screen.getByTestId('btn-create-event'));
+
+    await waitFor(() =>
+      expect(client.post).toHaveBeenCalledWith('/events', {
+        name: 'Jazz Night',
+        eventCode: 'EVT-1',
+        venue: 'The Hall, Mumbai',
+        category: 'Concert',
+        dateTime: '2026-12-20T19:00',
+        price: 500,
+        seatsAvailable: 8,
+      }),
+    );
+    await waitFor(() => expect(screen.getByTestId('toast-success')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByTestId('event-name-ev1')).toHaveTextContent('Jazz Night'));
+    expect(screen.queryByText(/No events yet/)).toBeNull();
+  });
+
+  it('shows the backend error inline when creation fails and adds nothing', async () => {
+    const err = { statusCode: 409, message: 'Event code already exists.', error: 'ConflictException' };
+    (client.get as any).mockResolvedValueOnce({ data: [] });
+    (client.post as any).mockRejectedValueOnce(err);
+
+    renderAdmin();
+    await waitFor(() => expect(screen.getByTestId('btn-create-event')).toBeInTheDocument());
+
+    fireEvent.change(screen.getByTestId('create-name'), { target: { value: 'Jazz Night' } });
+    fireEvent.change(screen.getByTestId('create-event-code'), { target: { value: 'EVT-1' } });
+    fireEvent.click(screen.getByTestId('btn-create-event'));
+
+    await waitFor(() =>
+      expect(screen.getByTestId('create-error')).toHaveTextContent('Event code already exists.'),
+    );
+    expect(screen.queryByTestId('event-row-ev1')).toBeNull();
+    expect(client.post).toHaveBeenCalledTimes(1);
+  });
+
+  it('adds seats to an event (atomic increment) and updates the row', async () => {
+    (client.get as any).mockResolvedValueOnce({ data: [baseEvent] });
+    (client.post as any).mockResolvedValueOnce({});
+
+    renderAdmin();
+    await waitFor(() => expect(screen.getByTestId('event-row-ev1')).toBeInTheDocument());
+    expect(screen.getByTestId('seats-ev1')).toHaveTextContent('5 left');
+
+    fireEvent.click(screen.getByTestId('btn-add-seats-ev1'));
+    fireEvent.change(screen.getByTestId('add-seats-input-ev1'), { target: { value: '10' } });
+    fireEvent.click(screen.getByTestId('btn-submit-seats-ev1'));
+
+    await waitFor(() =>
+      expect(client.post).toHaveBeenCalledWith('/events/ev1/add-seats', { seats: 10 }),
+    );
+    await waitFor(() => expect(screen.getByTestId('seats-ev1')).toHaveTextContent('15 left'));
+    await waitFor(() => expect(screen.getByTestId('toast-success')).toHaveTextContent('Seats added'));
+  });
+
+  it('updates an event via PUT and refreshes the row', async () => {
+    (client.get as any).mockResolvedValueOnce({ data: [baseEvent] });
+    const updated = { ...baseEvent, name: 'Jazz Night Remix' };
+    (client.put as any).mockResolvedValueOnce({ data: updated });
+
+    renderAdmin();
+    await waitFor(() => expect(screen.getByTestId('event-row-ev1')).toBeInTheDocument());
+
+    fireEvent.click(screen.getByTestId('btn-edit-ev1'));
+    fireEvent.change(screen.getByTestId('edit-name-ev1'), { target: { value: 'Jazz Night Remix' } });
+    fireEvent.click(screen.getByTestId('btn-save-ev1'));
+
+    await waitFor(() =>
+      expect(client.put).toHaveBeenCalledWith('/events/ev1', expect.objectContaining({ name: 'Jazz Night Remix' })),
+    );
+    await waitFor(() => expect(screen.getByTestId('event-name-ev1')).toHaveTextContent('Jazz Night Remix'));
+    await waitFor(() => expect(screen.getByTestId('toast-success')).toHaveTextContent('Event updated'));
+    expect(screen.queryByTestId('edit-name-ev1')).toBeNull();
+  });
+
+  it('deletes an event on confirm and shows a toast', async () => {
+    (client.get as any).mockResolvedValueOnce({ data: [baseEvent] });
+    (client.delete as any).mockResolvedValueOnce({});
+
+    renderAdmin();
+    await waitFor(() => expect(screen.getByTestId('event-row-ev1')).toBeInTheDocument());
+
+    fireEvent.click(screen.getByTestId('btn-delete-ev1'));
+    expect(screen.getByTestId('delete-confirm-ev1')).toBeInTheDocument();
+    fireEvent.click(screen.getByTestId('delete-confirm-yes-ev1'));
+
+    await waitFor(() => expect(client.delete).toHaveBeenCalledWith('/events/ev1'));
+    await waitFor(() => expect(screen.queryByTestId('event-row-ev1')).toBeNull());
+    await waitFor(() => expect(screen.getByTestId('toast-success')).toHaveTextContent('Event deleted'));
+  });
+
+  it('dismisses the delete dialog without deleting when No is clicked', async () => {
+    (client.get as any).mockResolvedValueOnce({ data: [baseEvent] });
+    (client.delete as any).mockResolvedValueOnce({});
+
+    renderAdmin();
+    await waitFor(() => expect(screen.getByTestId('event-row-ev1')).toBeInTheDocument());
+
+    fireEvent.click(screen.getByTestId('btn-delete-ev1'));
+    fireEvent.click(screen.getByTestId('delete-confirm-no-ev1'));
+    expect(screen.queryByTestId('delete-confirm-ev1')).toBeNull();
+    expect(client.delete).not.toHaveBeenCalled();
+    expect(screen.getByTestId('event-row-ev1')).toBeInTheDocument();
+  });
+
+  it('shows the backend error inline when delete fails (409) and keeps the row', async () => {
+    const err = { statusCode: 409, message: 'Cannot delete an event that has bookings.', error: 'ConflictException' };
+    (client.get as any).mockResolvedValueOnce({ data: [baseEvent] });
+    (client.delete as any).mockRejectedValueOnce(err);
+
+    renderAdmin();
+    await waitFor(() => expect(screen.getByTestId('event-row-ev1')).toBeInTheDocument());
+
+    fireEvent.click(screen.getByTestId('btn-delete-ev1'));
+    fireEvent.click(screen.getByTestId('delete-confirm-yes-ev1'));
+
+    await waitFor(() =>
+      expect(screen.getByTestId('event-error-ev1')).toHaveTextContent('Cannot delete an event that has bookings.'),
+    );
+    expect(screen.getByTestId('event-row-ev1')).toBeInTheDocument();
+  });
+});
