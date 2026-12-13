@@ -255,15 +255,11 @@ export function ExplorePage() {
     <main className="min-h-screen bg-evt-bg w-full p-4">
       <div className="max-w-7xl mx-auto">
         <h1 className="text-2xl font-bold text-evt-text mb-6">Explore Events</h1>
-        <p data-testid="events-count" className="text-evt-secondary mb-6">
-          Showing {ordered.length} events
-        </p>
-
         <section
           data-testid="filters-card"
           className="mb-8 rounded-card border border-evt-border bg-evt-surface p-6 shadow-card"
         >
-          <h2 className="text-sm font-semibold text-slate-900 mb-4">Filters</h2>
+          <h2 className="text-sm font-semibold text-evt-text mb-4">Filters</h2>
 
           <div className="grid gap-4 md:grid-cols-12">
             <div className="md:col-span-4 space-y-2">
@@ -294,7 +290,7 @@ export function ExplorePage() {
                       key={label}
                       data-testid={`category-chip-${value}`}
                       onClick={() => setFilter('category', value)}
-                      className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                      className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors focus:outline-none focus:ring-2 focus:ring-evt-primary focus:ring-offset-0 ${
                         filters.category === value
                           ? 'bg-evt-primary text-white border-evt-primary'
                           : 'bg-evt-surface text-evt-secondary border-evt-border hover:bg-evt-input'
@@ -311,7 +307,10 @@ export function ExplorePage() {
               <label className="block text-xs font-medium text-evt-secondary">Date range</label>
               <div className="space-y-2">
                 {PRESETS.map((p) => (
-                  <label key={p.value} className="flex items-center gap-2 text-sm cursor-pointer">
+                  <label
+                    key={p.value}
+                    className="flex items-center gap-2 text-sm cursor-pointer text-evt-secondary"
+                  >
                     <input
                       data-testid={`date-preset-${p.value}`}
                       type="radio"
@@ -330,6 +329,7 @@ export function ExplorePage() {
                   value={filters.from}
                   onChange={(e) => setFilter('from', e.target.value)}
                   className="rounded-md border border-evt-border bg-evt-input text-evt-text px-2 py-1.5 text-xs focus:ring-2 focus:ring-evt-primary outline-none"
+                  style={{ colorScheme: 'dark' }}
                 />
                 <input
                   data-testid="filter-to"
@@ -337,6 +337,7 @@ export function ExplorePage() {
                   value={filters.to}
                   onChange={(e) => setFilter('to', e.target.value)}
                   className="rounded-md border border-evt-border bg-evt-input text-evt-text px-2 py-1.5 text-xs focus:ring-2 focus:ring-evt-primary outline-none"
+                  style={{ colorScheme: 'dark' }}
                 />
               </div>
             </div>
@@ -369,7 +370,7 @@ export function ExplorePage() {
                     key={s.value}
                     data-testid={s.testid}
                     onClick={() => setSort(s.value)}
-                    className={`w-full text-left rounded-md border px-3 py-1.5 text-xs transition-colors ${
+                    className={`w-full text-left rounded-md border px-3 py-1.5 text-xs transition-colors focus:outline-none focus:ring-2 focus:ring-evt-primary ${
                       sort === s.value
                         ? 'bg-gradient-to-r from-evt-primary to-evt-primary-hover text-white border-evt-primary'
                         : 'bg-evt-surface text-evt-secondary border-evt-border hover:bg-evt-input'
@@ -386,7 +387,7 @@ export function ExplorePage() {
                 <button
                   data-testid="view-grid"
                   onClick={() => setView('grid')}
-                  className={`rounded-md border px-2 py-1.5 transition-colors ${
+                  className={`rounded-md border px-2 py-1.5 transition-colors focus:outline-none focus:ring-2 focus:ring-evt-primary ${
                     view === 'grid' ? 'bg-evt-primary text-white border-evt-primary' : 'bg-evt-surface text-evt-secondary border-evt-border hover:bg-evt-input'
                   }`}
                 >
@@ -395,7 +396,7 @@ export function ExplorePage() {
                 <button
                   data-testid="view-list"
                   onClick={() => setView('list')}
-                  className={`rounded-md border px-2 py-1.5 transition-colors ${
+                  className={`rounded-md border px-2 py-1.5 transition-colors focus:outline-none focus:ring-2 focus:ring-evt-primary ${
                     view === 'list' ? 'bg-evt-primary text-white border-evt-primary' : 'bg-evt-surface text-evt-secondary border-evt-border hover:bg-evt-input'
                   }`}
                 >
@@ -418,10 +419,13 @@ export function ExplorePage() {
         </section>
 
         {guardMessage && (
-          <p data-testid="filters-error" className="mb-4 text-sm text-red-600 bg-red-50 rounded-md border border-red-100 p-3">
+          <p data-testid="filters-error" className="mb-4 text-sm text-red-400 bg-red-900/20 rounded-md border border-red-900/50 p-3">
             {guardMessage}
           </p>
         )}
+        <p data-testid="events-count" className="text-evt-secondary mb-6">
+          Showing {ordered.length} events
+        </p>
 
         <div
           className={
