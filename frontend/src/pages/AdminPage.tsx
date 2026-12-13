@@ -172,7 +172,8 @@ export function AdminPage() {
         category: draft.category,
         dateTime: draft.dateTime,
         price: Number(draft.price),
-        seatsAvailable: Number(draft.seatsAvailable),
+        // seatsAvailable intentionally omitted: seats change only via
+        // booking/cancelling/add-seats; UpdateEventDto rejects it with 400.
       });
       if (!mounted.current) return;
       setEvents((es) => es.map((e) => (e.id === id ? data : e)));
@@ -235,6 +236,8 @@ export function AdminPage() {
       setAddingSeats((s) => { const next = new Set(s); next.delete(id); return next; });
     }
   };
+
+  const totalSeats = events.reduce((sum, e) => sum + e.seatsAvailable, 0);
 
   const started = (dateTime: string) => new Date(dateTime).getTime() <= Date.now();
 
@@ -398,6 +401,18 @@ export function AdminPage() {
               </button>
             </div>
           </form>
+        </section>
+
+        {/* Stat cards */}
+        <section className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-gutter-lg mb-8">
+          <article data-testid="stat-total-events" className="rounded-lg border border-evt-border bg-evt-surface p-6 flex flex-col gap-1.5">
+            <span className="text-label-md font-semibold text-evt-secondary">Total Events</span>
+            <span className="text-display-md font-mono tabular-nums text-evt-text">{events.length}</span>
+          </article>
+          <article data-testid="stat-available-tickets" className="rounded-lg border border-evt-border bg-evt-surface p-6 flex flex-col gap-1.5">
+            <span className="text-label-md font-semibold text-evt-secondary">Available Tickets</span>
+            <span className="text-display-md font-mono tabular-nums text-evt-text">{totalSeats}</span>
+          </article>
         </section>
 
         {/* Events list */}
