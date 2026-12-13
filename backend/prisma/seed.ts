@@ -1,12 +1,114 @@
 import { PrismaClient } from '@prisma/client';
 import * as bcrypt from 'bcryptjs';
 
-const prisma = new PrismaClient();
+/** A single seed event. Price is rupees (max 2 decimals); stored as paise. */
+export interface SeedEvent {
+  eventCode: string;
+  name: string;
+  venue: string;            // includes the city
+  category: string;         // one of: concert | conference | sports | theatre
+  dateTime: Date;           // upcoming, relative to now
+  price: number;            // rupees
+  seatsAvailable: number;
+}
 
-async function main() {
+function futureDays(days: number): Date {
+  return new Date(Date.now() + days * 86400000);
+}
+
+/**
+ * The 6 design events (EVT-1042 to EVT-1047). Prices are rupees per the
+ * design; seats per the design. Categories are exactly concert / conference /
+ * sports / theatre — no comedy. One event (EVT-1047) has 0 seats so it is
+ * sold out.
+ */
+export const SEED_EVENTS: SeedEvent[] = [
+  {
+    eventCode: 'EVT-1042',
+    name: 'Symphony Night',
+    venue: 'Grand Hall, Mumbai',
+    category: 'concert',
+    dateTime: futureDays(10),
+    price: 129,
+    seatsAvailable: 48,
+  },
+  {
+    eventCode: 'EVT-1043',
+    name: 'Tech Summit 2026',
+    venue: 'Convention Center, Delhi',
+    category: 'conference',
+    dateTime: futureDays(20),
+    price: 299,
+    seatsAvailable: 112,
+  },
+  {
+    eventCode: 'EVT-1044',
+    name: 'City Marathon',
+    venue: 'Central Park, Bengaluru',
+    category: 'sports',
+    dateTime: futureDays(30),
+    price: 85,
+    seatsAvailable: 14,
+  },
+  {
+    eventCode: 'EVT-1045',
+    name: 'Romeo and Juliet',
+    venue: 'City Playhouse, Chennai',
+    category: 'theatre',
+    dateTime: futureDays(40),
+    price: 145,
+    seatsAvailable: 230,
+  },
+  {
+    eventCode: 'EVT-1046',
+    name: 'Jazz Night',
+    venue: 'Blue Note, Kolkata',
+    category: 'concert',
+    dateTime: futureDays(50),
+    price: 95,
+    seatsAvailable: 19,
+  },
+  {
+    eventCode: 'EVT-1047',
+    name: 'Stand-up Night',
+    venue: 'Laugh Factory, Hyderabad',
+    category: 'theatre',
+    dateTime: futureDays(60),
+    price: 165,
+    seatsAvailable: 0,
+  },
+];
+
+/**
+ * Idempotently creates the seed events for an already-existing admin.
+ * Separate from the CLI runner so it can be unit-tested without a database.
+ * Running it twice does not duplicate events (eventCode is unique and
+ * createMany uses skipDuplicates).
+ */
+export async function seedEvents(prisma: PrismaClient, adminId: string) {
+  return prisma.event.createMany({
+    data: SEED_EVENTS.map((e) => ({
+      eventCode: e.eventCode,
+      name: e.name,
+      venue: e.venue,
+      category: e.category,
+      dateTime: e.dateTime,
+      pricePaise: Math.round(e.price * 100),
+      seatsAvailable: e.seatsAvailable,
+      createdById: adminId,
+    })),
+    skipDuplicates: true,
+  });
+}
+
+/**
+ * Full DEV-database seed: upsert the admin from env, clear old bookings,
+ * events and non-admin users, then seed the 6 events. Safe to re-run.
+ * Never touches event_booking_test.
+ */
+export async function seed(prisma: PrismaClient) {
   const adminEmail = process.env.ADMIN_EMAIL;
   const adminPassword = process.env.ADMIN_PASSWORD;
-
   if (!adminEmail || !adminPassword) {
     throw new Error('ADMIN_EMAIL and ADMIN_PASSWORD must be set (seed creds come from env, never hardcoded)');
   }
@@ -21,71 +123,32 @@ async function main() {
     create: { email: adminEmail, password: passwordHash, role: 'ADMIN' },
   });
 
-  const now = new Date();
-  const future = (days: number) => new Date(Date.now() + days * 86400000);
+  // DEV database hygiene: clear old bookings, events and non-admin users first.
+  await prisma.booking.deleteMany({});
+  await prisma.event.deleteMany({});
+  await prisma.user.deleteMany({ where: { role: { not: 'ADMIN' } } });
 
-  await prisma.event.createMany({
-    data: [
-      {
-        eventCode: 'CONCERT-2026-001',
-        name: 'Symphony Night',
-        venue: 'Grand Hall',
-        category: 'concert',
-        dateTime: future(30),
-        pricePaise: 120000, // ₹1,200.00
-        seatsAvailable: 100,
-        createdById: admin.id,
-      },
-      {
-        eventCode: 'CONF-2026-002',
-        name: 'Tech Summit 2026',
-        venue: 'Convention Center',
-        category: 'conference',
-        dateTime: future(45),
-        pricePaise: 250000, // ₹2,500.00
-        seatsAvailable: 200,
-        createdById: admin.id,
-      },
-      {
-        eventCode: 'SPORTS-2026-003',
-        name: 'City Marathon',
-        venue: 'Central Park',
-        category: 'sports',
-        dateTime: future(60),
-        pricePaise: 80000, // ₹800.00
-        seatsAvailable: 500,
-        createdById: admin.id,
-      },
-      {
-        eventCode: 'THEATRE-2026-004',
-        name: 'Romeo and Juliet',
-        venue: 'City Playhouse',
-        category: 'theatre',
-        dateTime: future(20),
-        pricePaise: 60000, // ₹600.00
-        seatsAvailable: 8, // few seats
-        createdById: admin.id,
-      },
-      {
-        eventCode: 'COMEDY-2026-005',
-        name: 'Stand-up Night',
-        venue: 'Laugh Factory',
-        category: 'comedy',
-        dateTime: future(15),
-        pricePaise: 40000, // ₹400.00
-        seatsAvailable: 120,
-        createdById: admin.id,
-      },
-    ],
-    skipDuplicates: true,
-  });
+  await seedEvents(prisma, admin.id);
+
+  return { admin, eventCount: SEED_EVENTS.length };
 }
 
-main()
-  .catch((e) => {
-    console.error(e);
-    process.exit(1);
-  })
-  .finally(async () => {
+async function main() {
+  const prisma = new PrismaClient();
+  try {
+    const { admin, eventCount } = await seed(prisma);
+    console.log(`Seeded ${eventCount} events for admin ${admin.email}`);
+  } finally {
     await prisma.$disconnect();
-  });
+  }
+}
+
+// Only run when executed as a script (ts-node prisma/seed.ts), not when
+// imported by tests.
+if (require.main === module) {
+  main()
+    .catch((e) => {
+      console.error(e);
+      process.exit(1);
+    });
+}
