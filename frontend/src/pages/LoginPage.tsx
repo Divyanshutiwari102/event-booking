@@ -3,10 +3,10 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext';
 
 /**
- * Sign-in page (dark theme). Posts { email, password } to /api/auth/login,
- * stores the returned session, and redirects to `?returnTo=` (or /) on
- * success. Backend failures ({ statusCode, message, error }) are shown
- * inline.
+ * Sign-in page (EVENTIFY dark theme). Posts { email, password } to
+ * /api/auth/login, stores the returned session, and redirects to
+ * `?returnTo=` (or /) on success. Backend failures ({ statusCode, message,
+ * error }) are shown inline.
  */
 export function LoginPage() {
   const { login } = useAuth();
@@ -40,7 +40,7 @@ export function LoginPage() {
       <form
         data-testid="login-form"
         onSubmit={handleSubmit}
-        className="w-full max-w-md space-y-4 bg-slate-800 p-8 rounded-xl shadow-lg border border-evt-border"
+        className="w-full max-w-md space-y-4 bg-evt-surface border border-evt-border rounded-card shadow-card p-8"
       >
         <h2 className="text-2xl font-bold text-evt-text">Sign in</h2>
 
@@ -52,7 +52,7 @@ export function LoginPage() {
             type="email"
             autoComplete="email"
             required
-            className="w-full rounded-md border border-slate-600 bg-slate-900 text-evt-text px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none placeholder-slate-500"
+            className="w-full rounded-md border border-evt-border bg-evt-input text-evt-text placeholder-evt-muted px-3 py-2 focus:ring-2 focus:ring-evt-primary focus:border-evt-primary outline-none"
           />
         </div>
 
@@ -65,7 +65,7 @@ export function LoginPage() {
             autoComplete="current-password"
             required
             minLength={8}
-            className="w-full rounded-md border border-slate-600 bg-slate-900 text-evt-text px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none placeholder-slate-500"
+            className="w-full rounded-md border border-evt-border bg-evt-input text-evt-text placeholder-evt-muted px-3 py-2 focus:ring-2 focus:ring-evt-primary focus:border-evt-primary outline-none"
           />
         </div>
 
@@ -82,14 +82,17 @@ export function LoginPage() {
           data-testid="login-submit"
           type="submit"
           disabled={submitting}
-          className="w-full py-2.5 rounded-md bg-blue-600 text-white font-medium disabled:bg-slate-700 hover:!bg-blue-700"
+          className="w-full py-2.5 rounded-md font-medium text-white transition-colors shadow-lg disabled:opacity-50 disabled:cursor-not-allowed bg-gradient-to-r from-evt-primary to-evt-primary-hover hover:from-evt-primary-hover hover:to-evt-primary"
         >
           {submitting ? 'Signing in…' : 'Sign in'}
         </button>
 
         <p className="text-xs text-evt-secondary text-center">
           New to Event Booking?{' '}
-          <a href="/register" className="text-blue-400 hover:underline">
+          <a
+            href="/register"
+            className="text-evt-accent hover:text-evt-text underline underline-offset-2 transition-colors"
+          >
             Create an account
           </a>
         </p>
