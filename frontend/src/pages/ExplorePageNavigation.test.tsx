@@ -66,6 +66,7 @@ afterEach(() => {
 describe('ExplorePage: browser URL stays on /events when filters change', () => {
   it('keeps the URL at /events when typing the event name filter', async () => {
     renderExplore();
+    await waitFor(() => screen.getByTestId('filters-card'));
     fireEvent.change(screen.getByTestId('filter-name'), { target: { value: 'Jazz' } });
     await waitFor(() => expect(locationParts().pathname).toBe('/events'));
     expect(locationParts().search).toBe('?name=Jazz');
@@ -75,6 +76,7 @@ describe('ExplorePage: browser URL stays on /events when filters change', () => 
 
   it('keeps the URL at /events when typing the venue filter', async () => {
     renderExplore();
+    await waitFor(() => screen.getByTestId('filters-card'));
     fireEvent.change(screen.getByTestId('filter-venue'), { target: { value: 'Mumbai' } });
     await waitFor(() => expect(locationParts().pathname).toBe('/events'));
     expect(locationParts().search).toBe('?venue=Mumbai');
@@ -83,13 +85,14 @@ describe('ExplorePage: browser URL stays on /events when filters change', () => 
   });
 
   it.each([
-    ['All', 'all', ''],
+    ['All', 'All', ''],
     ['Concert', 'concert', '?category=concert'],
     ['Conference', 'conference', '?category=conference'],
     ['Sports', 'sports', '?category=sports'],
     ['Theatre', 'theatre', '?category=theatre'],
   ])('clicking the %s category chip keeps the URL at /events', async (_label, value, expectedSearch) => {
     renderExplore();
+    await waitFor(() => screen.getByTestId('filters-card'));
     fireEvent.click(screen.getByTestId(`category-chip-${value}`));
     await waitFor(() => expect(locationParts().pathname).toBe('/events'));
     expect(locationParts().search).toBe(expectedSearch);
@@ -103,6 +106,7 @@ describe('ExplorePage: browser URL stays on /events when filters change', () => 
     ['Next 30 days', 'next30'],
   ])('clicking the %s date preset keeps the URL at /events', async (_label, preset) => {
     renderExplore();
+    await waitFor(() => screen.getByTestId('filters-card'));
     fireEvent.click(screen.getByTestId(`date-preset-${preset}`));
     await waitFor(() => expect(locationParts().pathname).toBe('/events'));
     // preset dates are derived into from/to and carried in the query string.
@@ -114,6 +118,7 @@ describe('ExplorePage: browser URL stays on /events when filters change', () => 
 
   it('picking from/to dates keeps the URL at /events with the date params', async () => {
     renderExplore();
+    await waitFor(() => screen.getByTestId('filters-card'));
     fireEvent.change(screen.getByTestId('filter-from'), { target: { value: '2026-12-01' } });
     fireEvent.change(screen.getByTestId('filter-to'), { target: { value: '2026-12-31' } });
     await waitFor(() => expect(locationParts().pathname).toBe('/events'));
@@ -123,6 +128,7 @@ describe('ExplorePage: browser URL stays on /events when filters change', () => 
 
   it('typing min and max price keeps the URL at /events with the price params', async () => {
     renderExplore();
+    await waitFor(() => screen.getByTestId('filters-card'));
     fireEvent.change(screen.getByTestId('filter-min-price'), { target: { value: '100' } });
     fireEvent.change(screen.getByTestId('filter-max-price'), { target: { value: '500' } });
     await waitFor(() => expect(locationParts().pathname).toBe('/events'));
@@ -136,6 +142,7 @@ describe('ExplorePage: browser URL stays on /events when filters change', () => 
     ['sort-price-high-low', 'price-desc'],
   ])('clicking the %s sort option keeps the URL at /events', async (_testid, _value) => {
     renderExplore();
+    await waitFor(() => screen.getByTestId('filters-card'));
     fireEvent.click(screen.getByTestId(_testid));
     await waitFor(() => expect(locationParts().pathname).toBe('/events'));
     expect(locationParts().search).toBe('');
@@ -145,9 +152,10 @@ describe('ExplorePage: browser URL stays on /events when filters change', () => 
 
   it('clicking Clear filters returns the URL to /events with no query string', async () => {
     renderExplore();
+    await waitFor(() => screen.getByTestId('filters-card'));
     fireEvent.change(screen.getByTestId('filter-name'), { target: { value: 'Jazz' } });
     await waitFor(() => expect(locationParts().search).toBe('?name=Jazz'));
-    fireEvent.click(screen.getByTestId('clear-filters'));
+    fireEvent.click(screen.getAllByTestId('clear-filters')[0]);
     await waitFor(() => expect(locationParts().pathname).toBe('/events'));
     expect(locationParts().search).toBe('');
     expect(screen.queryByTestId('details-page')).toBeNull();

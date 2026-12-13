@@ -98,7 +98,7 @@ type SortBy = 'date' | 'price-asc' | 'price-desc';
  * price-range filtering.
  */
 export function ExplorePage() {
-  const [query] = useSearchParams();
+  const [query, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
   const [filters, setFilters] = useState<FilterState>(() => parseFilters(query));
   const [events, setEvents] = useState<Event[]>([]);
@@ -152,10 +152,13 @@ export function ExplorePage() {
   }, [filters]);
 
   // Keep the URL in sync with the filters (replace, no history noise).
+  // Update only the query string via setSearchParams so the browser path
+  // stays /events — never build a path from the API route (/events/search),
+  // which would match /events/:id and render "This event is not available."
   useEffect(() => {
     if (guardMessage) return;
-    navigate(`${path}${qs ? `?${qs}` : ''}`, { replace: true });
-  }, [path, qs, guardMessage, navigate]);
+    setSearchParams(qs ? qs : '', { replace: true });
+  }, [path, qs, guardMessage]);
 
   const runSearch = useCallback(async () => {
     if (guardMessage) {
