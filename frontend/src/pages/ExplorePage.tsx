@@ -1,14 +1,527 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useNavigate, useSearchParams } from 'react-router-dom';
+import client from '../api/client';
+import { buildSearchQuery, localDateString } from '../utils/build-search-query';
+import { formatMoney, formatEventDate } from '../utils/format';
+import { seatStatus } from '../utils/seats';
+
+const DEBOUNCE_MS = 400;
+
+const CATEGORY_BADGE: Record<string, string> = {
+  concert: 'bg-purple-100 text-purple-900',
+  conference: 'bg-blue-100 text-blue-900',
+  sports: 'bg-green-100 text-green-900',
+  theatre: 'bg-rose-100 text-rose-900',
+};
+
+const SORTS = [
+  { value: 'date' as const, label: 'Date soonest', testid: 'sort-date-soonest' },
+  { value: 'price-asc' as const, label: 'Price low→high', testid: 'sort-price-low-high' },
+  { value: 'price-desc' as const, label: 'Price high→low', testid: 'sort-price-high-low' },
+];
+
+const PRESETS = [
+  { value: 'any' as const, label: 'Any Upcoming Date', testid: 'date-preset-any' },
+  { value: 'today' as const, label: 'Today', testid: 'date-preset-today' },
+  { value: 'next7' as const, label: 'Next 7 days', testid: 'date-preset-next7' },
+  { value: 'next30' as const, label: 'Next 30 days', testid: 'date-preset-next30' },
+];
+
+type FilterState = {
+  name: string;
+  venue: string;
+  category: string;
+  preset: 'any' | 'today' | 'next7' | 'next30';
+  from: string;
+  to: string;
+  minPrice: string;
+  maxPrice: string;
+};
+
+export interface Event {
+  id: string;
+  eventCode: string;
+  name: string;
+  venue: string;
+  category: string;
+  dateTime: string;
+  price: number;
+  seatsAvailable: number;
+}
+
+function parseFilters(query: URLSearchParams): FilterState {
+  return {
+    name: query.get('name') ?? '',
+    venue: query.get('venue') ?? '',
+    category: (query.get('category') ?? 'All') as FilterState['category'],
+    preset: (query.get('preset') as FilterState['preset'] ?? 'any'),
+    from: query.get('from') ?? '',
+    to: query.get('to') ?? '',
+    minPrice: query.get('minPrice') ?? '',
+    maxPrice: query.get('maxPrice') ?? '',
+  };
+}
+
+function presetDates(
+  preset: FilterState['preset'],
+  from: string,
+  to: string,
+): { from: string; to: string } {
+  const now = new Date();
+  if (preset === 'today') {
+    return { from: localDateString(now), to: localDateString(now) };
+  }
+  if (preset === 'next7') {
+    return { from: localDateString(now), to: localDateString(new Date(now.getTime() + 7 * 86400 * 1000)) };
+  }
+  if (preset === 'next30') {
+    return { from: localDateString(now), to: localDateString(new Date(now.getTime() + 30 * 86400 * 1000)) };
+  }
+  return { from, to };
+}
+
+function sortEvents(events: Event[], sort: FilterState['category'] extends never ? never : 'date' | 'price-asc' | 'price-desc'): Event[] {
+  const sorted = [...events];
+  if (sort === 'price-asc') return sorted.sort((a, b) => a.price - b.price);
+  if (sort === 'price-desc') return sorted.sort((a, b) => b.price - a.price);
+  return sorted.sort((a, b) => a.dateTime.localeCompare(b.dateTime));
+}
+
+type SortBy = 'date' | 'price-asc' | 'price-desc';
+
 /**
- * Explore events page (/events). Placeholder stub — the full filterable
- * grid is built in the next step with its own TDD cycle.
+ * Explore events page (/events).
+ * Lists upcoming events with GET /events, or GET /events/search with the
+ * debounced filter query (400ms). Filters also sync to the URL so results
+ * are shareable. Client-side sorting; server does name/venue/category/date/
+ * price-range filtering.
  */
 export function ExplorePage() {
+  const [query] = useSearchParams();
+  const navigate = useNavigate();
+  const [filters, setFilters] = useState<FilterState>(() => parseFilters(query));
+  const [events, setEvents] = useState<Event[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [sort, setSort] = useState<SortBy>('date');
+  const [view, setView] = useState<'grid' | 'list'>('grid');
+  const now = useRef(new Date());
+
+  // Re-evaluate "Started" status (has the event started?) every 30 seconds.
+  useEffect(() => {
+    const timer = setInterval(() => { now.current = new Date(); }, 30_000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const mounted = useRef(true);
+
+  const { path, qs } = useMemo(() => {
+    const { from, to } = presetDates(filters.preset, filters.from, filters.to);
+    const params = buildSearchQuery({
+      name: filters.name,
+      venue: filters.venue,
+      category: filters.category === 'All' ? undefined : filters.category,
+      from: from || undefined,
+      to: to || undefined,
+      minPrice: filters.minPrice ? Number(filters.minPrice) : undefined,
+      maxPrice: filters.maxPrice ? Number(filters.maxPrice) : undefined,
+    });
+    const queryString = params.toString();
+    return {
+      path: queryString ? '/events/search' : '/events',
+      qs: queryString,
+    };
+  }, [filters]);
+
+  const searchUrl = `${path}${qs ? `?${qs}` : ''}`;
+
+  const guardMessage = useMemo(() => {
+    const min = Number(filters.minPrice);
+    const max = Number(filters.maxPrice);
+    if (filters.minPrice && filters.maxPrice && min > max) {
+      return 'Minimum price cannot exceed maximum price.';
+    }
+    if (filters.from && filters.to && filters.from > filters.to) {
+      return 'From date cannot be after To date.';
+    }
+    return null;
+  }, [filters]);
+
+  // Keep the URL in sync with the filters (replace, no history noise).
+  useEffect(() => {
+    if (guardMessage) return;
+    navigate(`${path}${qs ? `?${qs}` : ''}`, { replace: true });
+  }, [path, qs, guardMessage, navigate]);
+
+  const runSearch = useCallback(async () => {
+    if (guardMessage) {
+      setEvents([]);
+      setLoading(false);
+      return;
+    }
+    setError(null);
+    setLoading(true);
+    try {
+      const { data } = await client.get<Event[]>(searchUrl);
+      if (!mounted.current) return;
+      setEvents(data);
+      setLoading(false);
+    } catch (err: unknown) {
+      if (!mounted.current) return;
+      setError((err as { message?: string })?.message ?? 'Failed to load events.');
+      setEvents([]);
+      setLoading(false);
+    }
+  }, [searchUrl, guardMessage]);
+
+  const initial = useRef(true);
+
+  const debouncedRun = useMemo(() => {
+    const d = debounce(runSearch, DEBOUNCE_MS);
+    return d;
+  }, [runSearch]);
+
+  // Load immediately on mount; debounce subsequent filter-driven re-searches by 400ms.
+  useEffect(() => {
+    if (initial.current) {
+      initial.current = false;
+      runSearch();
+      return;
+    }
+    debouncedRun();
+    return () => debouncedRun.cancel();
+  }, [filters, debouncedRun]);
+
+  useEffect(() => {
+    return () => {
+      mounted.current = false;
+    };
+  }, []);
+
+  const ordered = useMemo(() => sortEvents(events, sort), [events, sort]);
+
+  const started = (dateTime: string) => new Date(dateTime).getTime() <= now.current.getTime();
+
+  const setFilter = (key: keyof FilterState, value: string) => {
+    setFilters((f) => ({ ...f, [key]: value }));
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-evt-bg p-4">
+        <div className="max-w-7xl mx-auto">
+          <h1 className="text-2xl font-bold text-evt-text mb-6">Explore Events</h1>
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {[1, 2, 3].map((i) => (
+              <div key={i} data-testid="skeleton" className="h-64 rounded-xl bg-slate-800 pulse" />
+            ))}
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-screen bg-evt-bg p-4">
+        <div className="max-w-7xl mx-auto">
+          <h1 className="text-2xl font-bold text-evt-text mb-6">Explore Events</h1>
+          <p data-testid="events-error" className="text-red-400">
+            {error}
+          </p>
+          <button
+            data-testid="retry"
+            className="mt-3 px-3 py-1.5 rounded-md bg-blue-600 text-white font-medium hover:bg-blue-700"
+            onClick={() => {
+              debouncedRun.cancel();
+              runSearch();
+            }}
+          >
+            Retry
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   return (
-    <div data-testid="explore-page" className="min-h-screen bg-evt-bg px-4 py-16">
+    <div className="min-h-screen bg-evt-bg p-4">
       <div className="max-w-7xl mx-auto">
         <h1 className="text-2xl font-bold text-evt-text mb-6">Explore Events</h1>
-        <p className="text-evt-secondary">Event listings with filters go here.</p>
+        <p data-testid="events-count" className="text-evt-secondary mb-6">
+          Showing {ordered.length} events
+        </p>
+
+        <section
+          data-testid="filters-card"
+          className="mb-8 rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
+        >
+          <h2 className="text-sm font-semibold text-slate-900 mb-4">Filters</h2>
+
+          <div className="grid gap-4 md:grid-cols-12">
+            <div className="md:col-span-4 space-y-2">
+              <label className="block text-xs font-medium text-slate-600">Event name</label>
+              <input
+                data-testid="filter-name"
+                value={filters.name}
+                onChange={(e) => setFilter('name', e.target.value)}
+                className="w-full rounded-md border border-slate-300 bg-white text-slate-900 px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+              />
+            </div>
+            <div className="md:col-span-4 space-y-2">
+              <label className="block text-xs font-medium text-slate-600">Venue or city</label>
+              <input
+                data-testid="filter-venue"
+                value={filters.venue}
+                onChange={(e) => setFilter('venue', e.target.value)}
+                className="w-full rounded-md border border-slate-300 bg-white text-slate-900 px-3 py-2 focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none"
+              />
+            </div>
+            <div className="md:col-span-4 space-y-2">
+              <label className="block text-xs font-medium text-slate-600">Category</label>
+              <div className="flex gap-2">
+                {['All', 'Concert', 'Conference', 'Sports', 'Theatre'].map((label) => {
+                  const value = label === 'All' ? 'All' : label.toLowerCase();
+                  return (
+                    <button
+                      key={label}
+                      data-testid={`category-chip-${value}`}
+                      onClick={() => setFilter('category', value)}
+                      className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
+                        filters.category === value
+                          ? 'bg-slate-900 text-white border-slate-900'
+                          : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50'
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="md:col-span-4 space-y-2">
+              <label className="block text-xs font-medium text-slate-600">Date range</label>
+              <div className="space-y-2">
+                {PRESETS.map((p) => (
+                  <label key={p.value} className="flex items-center gap-2 text-sm cursor-pointer">
+                    <input
+                      data-testid={`date-preset-${p.value}`}
+                      type="radio"
+                      checked={filters.preset === p.value}
+                      onChange={() => setFilter('preset', p.value)}
+                      className="form-radio text-blue-600"
+                    />
+                    {p.label}
+                  </label>
+                ))}
+              </div>
+              <div className="grid grid-cols-2 gap-2 pt-2">
+                <input
+                  data-testid="filter-from"
+                  type="date"
+                  value={filters.from}
+                  onChange={(e) => setFilter('from', e.target.value)}
+                  className="rounded-md border border-slate-300 bg-white text-slate-900 px-2 py-1.5 text-xs focus:ring-2 focus:ring-blue-500 outline-none"
+                />
+                <input
+                  data-testid="filter-to"
+                  type="date"
+                  value={filters.to}
+                  onChange={(e) => setFilter('to', e.target.value)}
+                  className="rounded-md border border-slate-300 bg-white text-slate-900 px-2 py-1.5 text-xs focus:ring-2 focus:ring-blue-500 outline-none"
+                />
+              </div>
+            </div>
+
+            <div className="md:col-span-4 space-y-2">
+              <label className="block text-xs font-medium text-slate-600">Price (₹)</label>
+              <div className="grid grid-cols-2 gap-2">
+                <input
+                  data-testid="filter-min-price"
+                  type="number"
+                  value={filters.minPrice}
+                  onChange={(e) => setFilter('minPrice', e.target.value)}
+                  className="rounded-md border border-slate-300 bg-white text-slate-900 px-2 py-1.5 text-xs focus:ring-2 focus:ring-blue-500 outline-none"
+                />
+                <input
+                  data-testid="filter-max-price"
+                  type="number"
+                  value={filters.maxPrice}
+                  onChange={(e) => setFilter('maxPrice', e.target.value)}
+                  className="rounded-md border border-slate-300 bg-white text-slate-900 px-2 py-1.5 text-xs focus:ring-2 focus:ring-blue-500 outline-none"
+                />
+              </div>
+            </div>
+
+            <div className="md:col-span-4 space-y-2">
+              <label className="block text-xs font-medium text-slate-600">Sort by</label>
+              <div className="space-y-1">
+                {SORTS.map((s) => (
+                  <button
+                    key={s.value}
+                    data-testid={s.testid}
+                    onClick={() => setSort(s.value)}
+                    className={`w-full text-left rounded-md border px-3 py-1.5 text-xs transition-colors ${
+                      sort === s.value
+                        ? 'bg-blue-600 text-white border-blue-600'
+                        : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50'
+                    }`}
+                  >
+                    {s.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="md:col-span-4">
+              <div className="flex items-end gap-2">
+                <button
+                  data-testid="view-grid"
+                  onClick={() => setView('grid')}
+                  className={`rounded-md border px-2 py-1.5 transition-colors ${
+                    view === 'grid' ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-300'
+                  }`}
+                >
+                  Grid
+                </button>
+                <button
+                  data-testid="view-list"
+                  onClick={() => setView('list')}
+                  className={`rounded-md border px-2 py-1.5 transition-colors ${
+                    view === 'list' ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-300'
+                  }`}
+                >
+                  List
+                </button>
+                {filters.name || filters.venue || filters.category !== 'All' ||
+                filters.preset !== 'any' || filters.from || filters.to ||
+                filters.minPrice || filters.maxPrice ? (
+                  <button
+                    data-testid="clear-filters"
+                    onClick={() => setFilters({ name: '', venue: '', category: 'All', preset: 'any', from: '', to: '', minPrice: '', maxPrice: '' })}
+                    className="text-xs text-red-600 hover:underline"
+                  >
+                    Clear filters
+                  </button>
+                ) : null}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {guardMessage && (
+          <p data-testid="filters-error" className="mb-4 text-sm text-red-600 bg-red-50 rounded-md border border-red-100 p-3">
+            {guardMessage}
+          </p>
+        )}
+
+        <div
+          className={`grid gap-4 md:grid-cols-2 lg:grid-cols-3 ${
+            view === 'list' ? 'flex flex-col' : ''
+          }`}
+        >
+          {ordered.map((event) => {
+            const seats = seatStatus(event.seatsAvailable);
+            const isStarted = started(event.dateTime);
+            const disabled = isStarted || event.seatsAvailable === 0;
+            const badgeClass = CATEGORY_BADGE[event.category] ?? 'bg-slate-100 text-slate-900';
+
+            return (
+              <div
+                key={event.id}
+                data-testid={`event-card-${event.id}`}
+                className={`rounded-xl border border-slate-200 bg-white p-4 shadow-sm ${
+                  view === 'list' ? 'flex flex-col md:flex-row md:items-center md:gap-4' : ''
+                }`}
+              >
+                <div className="flex flex-col gap-2">
+                  <span
+                    data-testid={`category-badge-${event.id}`}
+                    className={`rounded-full px-3 py-1 text-xs font-medium ${badgeClass}`}
+                  >
+                    {event.category}
+                  </span>
+                  <h3 className="font-semibold text-slate-900">{event.name}</h3>
+                  <p className="text-slate-600">{event.venue}</p>
+                  <p className="text-slate-500 text-sm">{formatEventDate(event.dateTime)}</p>
+                  <p
+                    data-testid={`seats-${event.id}`}
+                    className={`font-semibold ${seats.colorClass}`}
+                  >
+                    {seats.label}
+                  </p>
+                  <p className="font-mono text-blue-600">{formatMoney(event.price)}</p>
+                </div>
+                <div className="mt-3 md:mt-0">
+                  {isStarted ? (
+                    <span className="text-sm text-red-600" data-testid={`started-${event.id}`}>
+                      Started
+                    </span>
+                  ) : disabled ? (
+                    <button
+                      data-testid={`book-btn-${event.id}`}
+                      disabled
+                      className="w-full py-2 rounded-md bg-slate-400 text-slate-600 font-medium cursor-not-allowed"
+                    >
+                      Sold Out
+                    </button>
+                  ) : (
+                    <button
+                      data-testid={`book-btn-${event.id}`}
+                      onClick={() => navigate(`/events/${event.id}`)}
+                      className="w-full py-2 rounded-md bg-blue-600 text-white font-medium hover:bg-blue-700 disabled:bg-slate-400"
+                    >
+                      Book Now
+                    </button>
+                  )}
+                </div>
+              </div>
+            );
+          })}
+          {ordered.length === 0 && !guardMessage && !error && (
+            <p data-testid="events-empty" className="text-slate-600 text-center pt-8">
+              No events match your filters.{' '}
+              <button
+                data-testid="clear-filters"
+                onClick={() =>
+                  setFilters({
+                    name: '',
+                    venue: '',
+                    category: 'All',
+                    preset: 'any',
+                    from: '',
+                    to: '',
+                    minPrice: '',
+                    maxPrice: '',
+                  })
+                }
+                className="text-blue-600 hover:underline font-medium"
+              >
+                Clear filters
+              </button>
+            </p>
+          )}
+        </div>
       </div>
     </div>
   );
+}
+
+function debounce(fn: () => void, wait: number) {
+  let timer: ReturnType<typeof setTimeout> | null = null;
+  const d = () => {
+    if (timer) {
+      clearTimeout(timer);
+    }
+    timer = setTimeout(() => {
+      timer = null;
+      fn();
+    }, wait);
+  };
+  d.cancel = () => {
+    if (timer) clearTimeout(timer);
+    timer = null;
+  };
+  return d;
 }
