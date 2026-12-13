@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import client from '../api/client';
-import { formatMoney, formatEventDate } from '../utils/format';
+import { formatDateShort, formatEventDate, formatMoney } from '../utils/format';
 import { useToast } from '../components/useToast.tsx';
 
 export interface BookingEvent {
@@ -14,11 +14,36 @@ export interface BookingEvent {
 
 export interface Booking {
   id: string;
+  eventId: string;
   event: BookingEvent;
   tickets: number;
-  total: number;
-  status: 'confirmed' | 'cancelled';
-  createdAt: string;
+  unitPrice: number;          // rupees, max 2 decimals
+  totalPrice: number;         // rupees, max 2 decimals
+  status: 'CONFIRMED' | 'CANCELLED';
+  bookedAt: string;           // ISO-8601 instant
+  cancellable: boolean;       // can still be cancelled (event hasn't started, current user)
+}
+
+/**
+ * Counter-reference shown next to a booking id, e.g. b1 -> BKG-B1.
+ */
+function bookingReference(id: string): string {
+  return `BKG-${id.toUpperCase()}`;
+}
+
+/**
+ * Count of upcoming confirmed bookings (event starts after now).
+ */
+function upcomingCount(bookings: Booking[]): number {
+  const now = Date.now();
+  return bookings.filter((b) => b.status === 'CONFIRMED' && new Date(b.event.dateTime).getTime() > now).length;
+}
+
+/**
+ * Most recent booking by bookedAt. Undefined when the list is empty.
+ */
+function latestBooking(bookings: Booking[]): Booking | undefined {
+  return [...bookings].sort((a, b) => b.bookedAt.localeCompare(a.bookedAt))[0];
 }
 
 /**
@@ -27,11 +52,9 @@ export interface Booking {
  * GET /bookings/me and supports cancelling with
  * POST /bookings/:id/cancel via a confirm dialog.
  *
- * NOTE: the backend contract shape for /bookings/me is not present in
- * this repo, so the `Booking` interface above is an assumption to confirm
- * against the real API. Field names used here (event.name, event.venue,
- * event.dateTime, event.eventCode, tickets, total, status) should match
- * the real backend response.
+ * Backend contract per the assessment PDF: status is 'CONFIRMED' or
+ * 'CANCELLED'; amount fields (unitPrice/totalPrice) are rupees; the
+ * user id comes from the JWT, never the request body.
  */
 export function BookingsPage() {
   const { show } = useToast();
@@ -44,27 +67,20 @@ export function BookingsPage() {
     eventName: string | null;
   }>({ id: null, eventName: null });
 
-  useEffect(() => {
-    let cancelled = false;
+  const loadBookings = () => {
     setLoading(true);
     setError(null);
-    client
+    return client
       .get<Booking[]>('/bookings/me')
-      .then(({ data }) => {
-        if (!cancelled) {
-          setBookings(data);
-          setLoading(false);
-        }
-      })
+      .then(({ data }) => setBookings(data))
       .catch((err: unknown) => {
-        if (!cancelled) {
-          setError((err as { message?: string })?.message ?? 'Failed to load bookings.');
-          setLoading(false);
-        }
-      });
-    return () => {
-      cancelled = true;
-    };
+        setError((err as { message?: string })?.message ?? 'Failed to load bookings.');
+      })
+      .finally(() => setLoading(false));
+  };
+
+  useEffect(() => {
+    loadBookings();
   }, []);
 
   const openCancel = (id: string, eventName: string) => {
@@ -80,7 +96,8 @@ export function BookingsPage() {
     setCancelling((s) => new Set([...s, id]));
     try {
       await client.post(`/bookings/${id}/cancel`);
-      setBookings((bs) => bs.filter((b) => b.id !== id));
+      // Reload the list from the backend so cancelled state is authoritative.
+      await loadBookings();
       show({
         type: 'success',
         title: 'Booking cancelled',
@@ -98,13 +115,79 @@ export function BookingsPage() {
     }
   };
 
+  const totalTickets = bookings.reduce((sum, b) => sum + b.tickets, 0);
+  const activity = latestBooking(bookings);
+
   return (
     <div data-testid="bookings-page" className="min-h-screen bg-evt-bg px-4">
-      <div className="max-w-7xl mx-auto py-16">
-        <h2 className="text-2xl font-bold text-evt-text mb-6">My Bookings</h2>
-        <p data-testid="bookings-count" className="text-evt-secondary mb-8">
-          You have {bookings.length} booking(s)
-        </p>
+      <div className="max-w-7xl mx-auto py-6 lg:py-section">
+        {/* Welcome */}
+        <section
+          data-testid="welcome-card"
+          className="rounded-lg border border-evt-border bg-evt-surface p-6 lg:p-gutter-lg flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-8"
+        >
+          <div>
+            <h1 className="text-headline-lg font-semibold text-evt-text mb-1">
+              Welcome back, {userName()}
+            </h1>
+            <p className="text-body-sm text-evt-secondary">{userEmail()}</p>
+          </div>
+          <Link
+            data-testid="find-more-events"
+            to="/events"
+            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-lg border border-evt-border bg-evt-raised text-evt-text font-semibold text-base hover:bg-evt-input disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          >
+            Find More Events
+          </Link>
+        </section>
+
+        {/* Stat cards */}
+        <section className="grid grid-cols-1 lg:grid-cols-3 gap-4 lg:gap-gutter-lg mb-8">
+          <article data-testid="stat-total-bookings" className="rounded-lg border border-evt-border bg-evt-surface p-6 flex flex-col gap-1.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-label-md font-semibold text-evt-secondary">Total Bookings</span>
+              <span className="material-symbols-outlined text-evt-text">confirmation_number</span>
+            </div>
+            <span className="text-display-md font-mono tabular-nums text-evt-text">{bookings.length}</span>
+            <span className="text-body-sm text-evt-secondary">
+              {totalTickets} total ticket{totalTickets === 1 ? '' : 's'} reserved
+            </span>
+          </article>
+          <article data-testid="stat-upcoming-events" className="rounded-lg border border-evt-border bg-evt-surface p-6 flex flex-col gap-1.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-label-md font-semibold text-evt-secondary">Upcoming Events</span>
+              <span className="material-symbols-outlined text-evt-text">event</span>
+            </div>
+            <span className="text-display-md font-mono tabular-nums text-evt-text">{upcomingCount(bookings)}</span>
+            <span className="text-body-sm text-evt-secondary">
+              {upcomingEventsNext(bookings) ?? 'No upcoming events'}
+            </span>
+          </article>
+          <article data-testid="stat-recent-activity" className="rounded-lg border border-evt-border bg-evt-surface p-6 flex flex-col gap-1.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-label-md font-semibold text-evt-secondary">Recent Activity</span>
+              <span className="material-symbols-outlined text-evt-text">history</span>
+            </div>
+            {activity ? (
+              <>
+                <span className="text-display-md font-mono tabular-nums text-evt-text">
+                  Booked {activity.tickets} ticket{activity.tickets === 1 ? '' : 's'}
+                </span>
+                <span className="text-body-sm text-evt-secondary">
+                  {formatDateShort(activity.bookedAt)} · {bookingReference(activity.id)}
+                </span>
+              </>
+            ) : (
+              <>
+                <span className="text-display-md font-mono tabular-nums text-evt-text">—</span>
+                <span className="text-body-sm text-evt-secondary">No recent bookings</span>
+              </>
+            )}
+          </article>
+        </section>
+
+        {/* Bookings list */}
+        <h2 className="text-headline-md font-semibold text-evt-text mb-4">My Bookings</h2>
 
         {loading && (
           <div
@@ -118,7 +201,7 @@ export function BookingsPage() {
         {!loading && error && (
           <div
             data-testid="bookings-error"
-            className="rounded-card border border-red-900/50 bg-red-900/20 p-6 text-center text-red-400 mb-8"
+            className="rounded-card border border-evt-border bg-evt-surface p-6 text-center text-evt-error mb-8"
           >
             {error}
           </div>
@@ -131,8 +214,9 @@ export function BookingsPage() {
           >
             <p className="mb-4">No bookings yet.</p>
             <Link
+              data-testid="browse-events-link"
               to="/events"
-              className="text-evt-accent hover:text-evt-text underline font-medium"
+              className="text-evt-accent hover:text-evt-text underline font-semibold"
             >
               Browse events
             </Link>
@@ -140,42 +224,59 @@ export function BookingsPage() {
         )}
 
         {!loading && bookings.length > 0 && (
-          <div className="space-y-4">
+          <div className="flex flex-col gap-3 md:gap-gutter-xs">
             {bookings.map((booking) => {
               const isCancelling = cancelling.has(booking.id);
-              const isActive = booking.status !== 'cancelled';
+              const isConfirmed = booking.status === 'CONFIRMED';
               return (
                 <div
                   key={booking.id}
                   data-testid={`booking-row-${booking.id}`}
-                  className="rounded-card border border-evt-border bg-evt-surface p-5 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-4"
+                  className="rounded-lg border border-evt-border bg-evt-surface p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4"
                 >
-                  <div>
-                    <h3 className="font-semibold text-evt-text">{booking.event.name}</h3>
-                    <p className="text-evt-secondary text-sm">{booking.event.venue}</p>
-                    <p className="text-evt-muted text-sm">{formatEventDate(booking.event.dateTime)}</p>
-                    <p className="text-evt-muted text-sm mt-1">
-                      {booking.event.eventCode} • BKG-{booking.id.toUpperCase()} • {booking.tickets} ticket{booking.tickets === 1 ? '' : 's'}
-                    </p>
-                  </div>
-                  <div className="flex flex-col sm:flex-row items-end sm:items-center gap-3">
-                    <div className="text-right sm:text-left">
-                      <p className="font-mono text-evt-text">{formatMoney(booking.total ?? 0)}</p>
-                      <p
-                        data-testid={`booking-status-${booking.id}`}
-                        className={`text-xs font-semibold ${isActive ? 'text-evt-secondary' : 'text-red-400'}`}
-                      >
-                        {booking.status}
+                  <div className="flex flex-col md:flex-row md:items-center gap-4 w-full md:w-auto">
+                    <span
+                      className="mono-md font-medium text-evt-primary"
+                    >
+                      {bookingReference(booking.id)}
+                    </span>
+                    <span
+                      data-testid={`booking-status-${booking.id}`}
+                      className={`rounded-full border px-3 py-0.5 text-[11px] font-semibold ${
+                        isConfirmed
+                          ? 'border-evt-success-bg text-evt-success-bg'
+                          : 'border-evt-error-bg text-evt-error-bg'
+                      }`}
+                    >
+                      {booking.status}
+                    </span>
+                    <div className="flex flex-col gap-0.5">
+                      <h3 className="font-semibold text-evt-text">{booking.event.name}</h3>
+                      <p className="text-body-sm text-evt-secondary">
+                        {formatEventDate(booking.event.dateTime)} · Booked {formatDateShort(booking.bookedAt)}
                       </p>
                     </div>
-                    {isActive && (
+                  </div>
+                  <div className="flex flex-col sm:flex-row items-end sm:items-center gap-3 w-full md:w-auto">
+                    <div className="text-right sm:text-left flex flex-col gap-0.5">
+                      <p className="text-body-sm text-evt-secondary">
+                        {booking.tickets} ticket{booking.tickets === 1 ? '' : 's'}
+                      </p>
+                      <p
+                        data-testid={`booking-total-${booking.id}`}
+                        className="font-mono mono-md tabular-nums text-evt-text"
+                      >
+                        {formatMoney(booking.totalPrice)}
+                      </p>
+                    </div>
+                    {isConfirmed && (
                       <button
                         data-testid={`btn-cancel-${booking.id}`}
-                        disabled={isCancelling}
+                        disabled={isCancelling || !booking.cancellable}
                         onClick={() => openCancel(booking.id, booking.event.name)}
-                        className="w-full sm:w-auto py-2 px-4 rounded-md border border-evt-border text-evt-secondary hover:bg-evt-input disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="px-6 py-2.5 rounded-lg border border-evt-border bg-evt-error-bg text-evt-error-text font-semibold text-base hover:opacity-80 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                       >
-                        {isCancelling ? 'Cancelling…' : 'Cancel'}
+                        {isCancelling ? 'Cancelling…' : 'Cancel Booking'}
                       </button>
                     )}
                   </div>
@@ -185,39 +286,40 @@ export function BookingsPage() {
           </div>
         )}
 
+        {/* Cancel confirm dialog */}
         {confirming.id && (
           <div
             data-testid="cancel-confirm"
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm"
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4"
           >
             <div
               data-testid="cancel-confirm-card"
-              className="rounded-card border border-evt-border bg-evt-surface p-6 shadow-card w-full sm:w-80"
+              className="rounded-lg border border-evt-border bg-evt-surface p-8 shadow-card w-full max-w-md"
             >
-              <h3 className="font-semibold text-evt-text mb-2">Cancel booking?</h3>
+              <h2 className="text-title-lg font-semibold text-evt-text mb-2">Cancel Booking?</h2>
               <p
                 data-testid="cancel-confirm-message"
-                className="text-evt-secondary mb-3 text-sm"
+                className="text-body-sm text-evt-secondary mb-6"
               >
-                This will cancel your booking for{' '}
-                <span className="text-evt-text font-medium">{confirming.eventName}</span>.
-                This cannot be undone.
+                Are you sure you want to cancel{' '}
+                <span className="font-mono mono-md text-evt-text">{bookingReference(confirming.id)}</span>?
+                Your seats will be released and any payment refunded within 3–5 business days.
               </p>
-              <div className="flex gap-3">
+              <div className="flex items-center justify-end gap-3">
                 <button
                   data-testid="cancel-confirm-no"
                   onClick={closeCancel}
-                  className="flex-1 py-2 rounded-md border border-evt-border bg-evt-surface text-evt-secondary hover:bg-evt-input"
+                  className="px-6 py-2.5 rounded-lg border border-evt-border bg-evt-raised text-evt-text font-semibold text-base hover:bg-evt-input transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                  No
+                  Keep Tickets
                 </button>
                 <button
                   data-testid="cancel-confirm-yes"
                   onClick={submitCancel}
                   disabled={cancelling.has(confirming.id!)}
-                  className="flex-1 py-2 rounded-md font-medium text-white transition-colors disabled:opacity-50 disabled:cursor-not-allowed bg-gradient-to-r from-evt-primary to-evt-primary-hover hover:from-evt-primary-hover hover:to-evt-primary"
+                  className="px-6 py-2.5 rounded-lg border border-evt-border bg-evt-error-bg text-evt-error-text font-semibold text-base hover:opacity-80 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                 >
-                  {cancelling.has(confirming.id!) ? 'Cancelling…' : 'Yes, cancel'}
+                  {cancelling.has(confirming.id!) ? 'Cancelling…' : 'Cancel Booking'}
                 </button>
               </div>
             </div>
@@ -227,3 +329,30 @@ export function BookingsPage() {
     </div>
   );
 }
+
+function userName(): string | null {
+  try {
+    const user = JSON.parse(localStorage.getItem('event_booking_user') ?? 'null');
+    return user?.name ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function userEmail(): string | null {
+  try {
+    const user = JSON.parse(localStorage.getItem('event_booking_user') ?? 'null');
+    return user?.email ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function upcomingEventsNext(bookings: Booking[]): string | undefined {
+  const upcoming = bookings
+    .filter((b) => b.status === 'CONFIRMED' && new Date(b.event.dateTime).getTime() > Date.now())
+    .sort((a, b) => new Date(a.event.dateTime).getTime() - new Date(b.event.dateTime).getTime());
+  if (!upcoming.length) return undefined;
+  return `Next: ${upcoming[0].event.name}`;
+}
+
