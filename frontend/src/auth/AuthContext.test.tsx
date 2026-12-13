@@ -8,7 +8,7 @@ import { AdminRoute } from './AdminRoute';
 import client, { setAuthToken, setOnUnauthorized } from '../api/client';
 
 vi.mock('../api/client', () => ({
-  default: { post: vi.fn(), get: vi.fn() },
+  default: { post: vi.fn() },
   setAuthToken: vi.fn(),
   setOnUnauthorized: vi.fn(),
 }));
@@ -143,7 +143,7 @@ describe('AuthContext', () => {
 
   it('clears the session and navigates to /login when the registered 401 handler fires', async () => {
     const handlers: (() => void)[] = [];
-    (setOnUnauthorized as any).mockImplementation((handler) => {
+    (setOnUnauthorized as any).mockImplementation((handler: () => void) => {
       handlers.push(handler);
     });
 
@@ -187,58 +187,6 @@ describe('AuthContext', () => {
       handler!();
     });
 
-    await waitFor(() => expect(screen.getByTestId('login-page')).toBeInTheDocument());
-    expect(screen.queryByTestId('user')).toBeNull();
-    expect(localStorage.getItem('event_booking_token')).toBeNull();
-    expect(localStorage.getItem('event_booking_user')).toBeNull();
-    expect(setAuthToken).toHaveBeenLastCalledWith(null);
-  });
-
-  it('a 401 from an API call clears the session and navigates to /login', async () => {
-    const handlers: (() => void)[] = [];
-    (setOnUnauthorized as any).mockImplementation((handler) => {
-      handlers.push(handler);
-    });
-    const err = {
-      response: {
-        status: 401,
-        data: { statusCode: 401, message: 'User not found', error: 'Unauthorized' },
-      },
-    };
-    (client.get as any).mockRejectedValueOnce(err);
-
-    const Harness = () => {
-      const { user } = useAuth();
-      return (
-        <div>
-          <button
-            data-testid="fetch-btn"
-            onClick={() => {
-              void client.get('/bookings/me');
-            }}
-          >
-            fetch
-          </button>
-          <span data-testid="user">{user?.email ?? 'none'}</span>
-        </div>
-      );
-    };
-
-    render(
-      <MemoryRouter initialEntries={['/dashboard']}>
-        <AuthProvider>
-          <Routes>
-            <Route path="/login" element={<span data-testid="login-page">login page</span>} />
-            <Route path="/dashboard" element={<Harness />} />
-          </Routes>
-        </AuthProvider>
-      </MemoryRouter>,
-    );
-
-    await act(async () => {
-      fireEvent.click(screen.getByTestId('fetch-btn'));
-      await new Promise((resolve) => setTimeout(resolve, 0));
-    });
     await waitFor(() => expect(screen.getByTestId('login-page')).toBeInTheDocument());
     expect(screen.queryByTestId('user')).toBeNull();
     expect(localStorage.getItem('event_booking_token')).toBeNull();

@@ -7,6 +7,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
+import { useNavigate } from 'react-router-dom';
 import client, { setAuthToken, setOnUnauthorized } from '../api/client';
 
 export interface User {
@@ -47,6 +48,7 @@ const USER_KEY = 'event_booking_user';
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
   const [loading, setLoading] = useState(true);
+  const navigate = useNavigate();
 
   const login = useCallback(async (email: string, password: string) => {
     const { data } = await client.post<{ access_token: string; user: User }>(
@@ -79,7 +81,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     setAuthToken(null);
     setUser(null);
-  }, []);
+    // A 401 (e.g. the token's user was deleted) logs the user out; send
+    // them to the login page so they can sign in again.
+    navigate('/login');
+  }, [navigate]);
 
   // Restore the session from localStorage on first mount, and wire up the
   // API client so a 401 logs the user out.
