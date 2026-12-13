@@ -1,0 +1,165 @@
+==============================================
+ Event Booking — Test Report
+ Generated: 2026-12-13T10:03:59Z
+==============================================
+
+--- Backend (NestJS + Jest + Supertest) ---
+
+> backend@1.0.0 test
+> jest --coverage
+
+PASS src/events/events.e2e.spec.ts (12.744 s)
+PASS src/bookings/bookings.e2e.spec.ts (11.001 s)
+PASS src/auth/auth.e2e.spec.ts
+PASS src/main.spec.ts
+PASS src/auth/auth.service.spec.ts
+PASS src/cors/cors.e2e.spec.ts
+PASS src/auth/auth.guard.spec.ts
+PASS src/events/events.service.spec.ts
+PASS src/bookings/bookings.service.spec.ts
+PASS src/seed.spec.ts
+---------------------------------|---------|----------|---------|---------|-------------------
+File                             | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+---------------------------------|---------|----------|---------|---------|-------------------
+All files                        |   90.96 |     77.1 |   93.15 |   91.18 |                   
+ src                             |   45.65 |    33.33 |   44.44 |    47.5 |                   
+  app-config.ts                  |     100 |      100 |     100 |     100 |                   
+  app.controller.ts              |       0 |        0 |       0 |       0 | 1-10              
+  app.module.ts                  |     100 |       50 |     100 |     100 | 24                
+  app.service.ts                 |       0 |      100 |       0 |       0 | 1-6               
+  main.ts                        |       0 |        0 |       0 |       0 | 1-25              
+ src/auth                        |     100 |    76.66 |     100 |     100 |                   
+  auth.controller.ts             |     100 |       75 |     100 |     100 | 17-27             
+  auth.module.ts                 |     100 |      100 |     100 |     100 |                   
+  auth.service.ts                |     100 |    77.77 |     100 |     100 | 21-32,73          
+ src/auth/dto                    |     100 |      100 |     100 |     100 |                   
+  login.dto.ts                   |     100 |      100 |     100 |     100 |                   
+  register.dto.ts                |     100 |      100 |     100 |     100 |                   
+ src/bookings                    |    96.1 |    76.92 |     100 |   95.65 |                   
+  bookings.controller.ts         |     100 |       75 |     100 |     100 | 24                
+  bookings.module.ts             |     100 |      100 |     100 |     100 |                   
+  bookings.service.ts            |   94.82 |    77.27 |     100 |   94.44 | 36,72,115         
+ src/bookings/dto                |     100 |      100 |     100 |     100 |                   
+  add-seats.dto.ts               |     100 |      100 |     100 |     100 |                   
+  book-event.dto.ts              |     100 |      100 |     100 |     100 |                   
+ src/common                      |     100 |      100 |     100 |     100 |                   
+  common.module.ts               |     100 |      100 |     100 |     100 |                   
+ src/common/clock                |     100 |      100 |     100 |     100 |                   
+  clock.service.ts               |     100 |      100 |     100 |     100 |                   
+ src/common/decorators           |     100 |      100 |     100 |     100 |                   
+  current-user.decorator.ts      |     100 |      100 |     100 |     100 |                   
+  roles.decorator.ts             |     100 |      100 |     100 |     100 |                   
+ src/common/exception            |      76 |    47.36 |     100 |   73.91 |                   
+  http-exception.filter.ts       |      76 |    47.36 |     100 |   73.91 | 34-35,46-47,59-60 
+ src/common/guards               |   94.59 |     82.6 |     100 |   93.75 |                   
+  jwt-auth.guard.ts              |    91.3 |    76.92 |     100 |      90 | 33,36             
+  roles.guard.ts                 |     100 |       90 |     100 |     100 | 12                
+ src/common/prisma               |     100 |      100 |     100 |     100 |                   
+  prisma.service.ts              |     100 |      100 |     100 |     100 |                   
+ src/common/validation           |     100 |      100 |     100 |     100 |                   
+  is-strict-integer.decorator.ts |     100 |      100 |     100 |     100 |                   
+  is-strict-number.decorator.ts  |     100 |      100 |     100 |     100 |                   
+ src/events                      |   96.03 |    85.71 |     100 |   97.16 |                   
+  events.controller.ts           |     100 |       75 |     100 |     100 | 36-76             
+  events.module.ts               |     100 |      100 |     100 |     100 |                   
+  events.service.ts              |   93.97 |    91.07 |     100 |   95.58 | 74,140,156        
+ src/events/dto                  |     100 |     87.5 |     100 |     100 |                   
+  create-event.dto.ts            |     100 |    92.85 |     100 |     100 | 12                
+  search-event.dto.ts            |     100 |      100 |     100 |     100 |                   
+  update-event.dto.ts            |     100 |       50 |     100 |     100 | 10                
+---------------------------------|---------|----------|---------|---------|-------------------
+
+Test Suites: 10 passed, 10 total
+Tests:       137 passed, 137 total
+Snapshots:   0 total
+Time:        39.083 s
+Ran all test suites.
+
+--- Frontend (React + Vitest + React Testing Library) ---
+
+[1m[46m RUN [49m[22m [36mv3.2.7 [39m[90mC:/Users/divya/Downloads/Java Projects/event-booking/frontend[39m
+      [2mCoverage enabled with [22m[33mv8[39m
+
+ [32m✓[39m src/utils/format.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 74[2mms[22m[39m
+ [32m✓[39m src/api/client.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m src/utils/debounce.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 23[2mms[22m[39m
+ [32m✓[39m src/utils/build-search-query.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m src/components/Toast.test.tsx [2m([22m[2m4 tests[22m[2m)[22m[32m 178[2mms[22m[39m
+ [32m✓[39m src/pages/RegisterPage.test.tsx [2m([22m[2m2 tests[22m[2m)[22m[32m 266[2mms[22m[39m
+ [32m✓[39m src/components/CategoryImage.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[32m 201[2mms[22m[39m
+ [32m✓[39m src/pages/LoginPage.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 380[2mms[22m[39m
+ [32m✓[39m src/pages/ExplorePageBookNow.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 434[2mms[22m[39m
+   [33m[2m✓[22m[39m Explore Book Now navigation[2m > [22mevery Book Now button links to /events/:id and clicking shows the details page [33m 429[2mms[22m[39m
+ [32m✓[39m src/api/client-base-url.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 21[2mms[22m[39m
+ [32m✓[39m src/pages/BookingFlow.test.tsx [2m([22m[2m1 test[22m[2m)[22m[33m 579[2mms[22m[39m
+   [33m[2m✓[22m[39m booking flow (StrictMode)[2m > [22mExplore card Book Now -> details page -> qty stepper -> Book Tickets -> POST { tickets: n } -> BKG- toast [33m 568[2mms[22m[39m
+ [32m✓[39m src/components/Navbar.test.tsx [2m([22m[2m9 tests[22m[2m)[22m[33m 575[2mms[22m[39m
+ [32m✓[39m src/auth/AuthContext.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[33m 437[2mms[22m[39m
+ [32m✓[39m src/pages/HomePage.test.tsx [2m([22m[2m7 tests[22m[2m)[22m[33m 879[2mms[22m[39m
+ [32m✓[39m src/pages/BookingsPage.test.tsx [2m([22m[2m12 tests[22m[2m)[22m[33m 1061[2mms[22m[39m
+ [32m✓[39m src/components/Layout.test.tsx [2m([22m[2m1 test[22m[2m)[22m[32m 154[2mms[22m[39m
+ [32m✓[39m src/pages/EventDetailsPage.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[33m 853[2mms[22m[39m
+   [33m[2m✓[22m[39m EventDetailsPage[2m > [22mloads the event from GET /events and renders its details [33m 362[2mms[22m[39m
+ [32m✓[39m src/pages/AdminPage.test.tsx [2m([22m[2m10 tests[22m[2m)[22m[33m 1078[2mms[22m[39m
+ [32m✓[39m src/pages/ExplorePage.test.tsx [2m([22m[2m17 tests[22m[2m)[22m[33m 1799[2mms[22m[39m
+   [33m[2m✓[22m[39m ExplorePage[2m > [22mkeeps filter input mounted and results visible while a re-search debounces [33m 578[2mms[22m[39m
+[90mstdout[2m | src/utils/color-contrast.test.ts[2m > [22m[2mEVENTIFY dark-mode contrast[2m > [22m[2mmeets 4.5:1 against 'background (evt.bg)' for every text token
+[22m[39mtext (evt.text) on #0F131D: 14.40:1
+secondary (evt.secondary) on #0F131D: 10.93:1
+muted (evt.muted) on #0F131D: 5.84:1
+
+[90mstdout[2m | src/utils/color-contrast.test.ts[2m > [22m[2mEVENTIFY dark-mode contrast[2m > [22m[2mmeets 4.5:1 against 'surface (evt.surface)' for every text token
+[22m[39mtext (evt.text) on #171B26: 13.34:1
+secondary (evt.secondary) on #171B26: 10.13:1
+muted (evt.muted) on #171B26: 5.41:1
+
+ [32m✓[39m src/utils/seats.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m src/utils/color-contrast.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m src/utils/booking-reference.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m22 passed[39m[22m[90m (22)[39m
+[2m      Tests [22m [1m[32m133 passed[39m[22m[90m (133)[39m
+[2m   Start at [22m 15:34:44
+[2m   Duration [22m 13.25s[2m (transform 3.94s, setup 14.89s, collect 17.76s, tests 9.04s, environment 130.42s, prepare 10.70s)[22m
+
+[34m % [39m[2mCoverage report from [22m[33mv8[39m
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s 
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   90.61 |    87.06 |   83.06 |   90.61 |                   
+ frontend          |       0 |        0 |       0 |       0 |                   
+  ...css.config.js |       0 |        0 |       0 |       0 | 1-6               
+  ...ind.config.js |       0 |        0 |       0 |       0 | 1-106             
+ frontend/src      |       0 |        0 |       0 |       0 |                   
+  App.tsx          |       0 |        0 |       0 |       0 | 1-64              
+  main.tsx         |       0 |        0 |       0 |       0 | 1-16              
+ frontend/src/api  |     100 |    89.47 |     100 |     100 |                   
+  client.ts        |     100 |    89.47 |     100 |     100 | 32,37             
+ frontend/src/auth |   95.14 |    88.23 |     100 |   95.14 |                   
+  AdminRoute.tsx   |     100 |      100 |     100 |     100 |                   
+  AuthContext.tsx  |   92.64 |    76.47 |     100 |   92.64 | 34-35,63,81,100   
+  ...ctedRoute.tsx |     100 |      100 |     100 |     100 |                   
+ ...src/components |   99.13 |    94.11 |   73.68 |   99.13 |                   
+  ...goryImage.tsx |     100 |      100 |     100 |     100 |                   
+  Footer.tsx       |     100 |      100 |     100 |     100 |                   
+  Layout.tsx       |     100 |      100 |     100 |     100 |                   
+  Navbar.tsx       |   99.34 |    88.88 |   44.44 |   99.34 | 120               
+  Toast.tsx        |     100 |      100 |     100 |     100 |                   
+  useToast.tsx     |   91.66 |     87.5 |     100 |   91.66 | 31-32             
+ ...tend/src/pages |   97.36 |    85.64 |   85.36 |   97.36 |                   
+  AdminPage.tsx    |   94.29 |     79.8 |   79.41 |   94.29 | ...95-397,459,504 
+  BookingsPage.tsx |   98.09 |    81.66 |     100 |   98.09 | ...33-334,342-343 
+  ...tailsPage.tsx |   98.16 |    83.05 |     100 |   98.16 | 67-69,83,335      
+  ExplorePage.tsx  |   98.22 |     91.4 |   79.16 |   98.22 | ...49-150,537-538 
+  HomePage.tsx     |   98.96 |    93.33 |     100 |   98.96 | 55,117            
+  LoginPage.tsx    |     100 |    88.88 |     100 |     100 | 31                
+  RegisterPage.tsx |     100 |    85.71 |     100 |     100 | 30                
+ ...tend/src/utils |     100 |      100 |     100 |     100 |                   
+  ...-reference.ts |     100 |      100 |     100 |     100 |                   
+  ...arch-query.ts |     100 |      100 |     100 |     100 |                   
+  debounce.ts      |     100 |      100 |     100 |     100 |                   
+  format.ts        |     100 |      100 |     100 |     100 |                   
+  seats.ts         |     100 |      100 |     100 |     100 |                   
+-------------------|---------|----------|---------|---------|-------------------
+
+Report saved to /c/Users/divya/Downloads/Java Projects/event-booking/test-report.txt
