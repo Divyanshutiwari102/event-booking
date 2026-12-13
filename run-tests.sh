@@ -27,4 +27,4 @@ REPORT="$ROOT/test-report.txt"
   echo
 
   echo "Report saved to $REPORT"
-} | tee "$REPORT"
+} 2>&1 | tee "$REPORT"

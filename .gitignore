@@ -8,8 +8,8 @@ coverage/
 *.tsbuildinfo
 *.bundle
 .DS_Store
-test-report.txt
 npm-debug.log*
+!test-report.txt
 yarn-debug.log*
 yarn-error.log*
 *.log
