@@ -132,6 +132,18 @@ describe('EventDetailsPage', () => {
     expect(minus).toBeDisabled();
   });
 
+  it('shows the line total as quantity x price', async () => {
+    (client.get as any).mockResolvedValueOnce({ data: [eventFixture({ seatsAvailable: 5 })] });
+
+    renderPage();
+
+    await waitFor(() => expect(screen.getByTestId('event-title')).toBeInTheDocument());
+
+    act(() => fireEvent.click(screen.getByTestId('btn-increase-qty')));
+
+    expect(screen.getByTestId('booking-total')).toHaveTextContent(/2 x ₹95.00 = ₹190.00/);
+  });
+
   it('posts exactly { tickets: n } and shows a success toast with the BKG- reference', async () => {
     (client.get as any).mockResolvedValueOnce({ data: [eventFixture({ seatsAvailable: 5 })] });
     (client.post as any).mockResolvedValueOnce({ data: { id: 'b-abcdefgh', tickets: 2 } });
