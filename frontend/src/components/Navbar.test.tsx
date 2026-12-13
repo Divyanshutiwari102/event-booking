@@ -3,7 +3,7 @@ import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { vi } from 'vitest';
 import { Navbar } from './Navbar';
 import { AuthProvider } from '../auth/AuthContext';
-import client, { setAuthToken } from '../api/client';
+import { setAuthToken } from '../api/client';
 
 vi.mock('../api/client', () => ({
   default: { post: vi.fn() },

@@ -1,16 +1,18 @@
 import { render, screen } from '@testing-library/react';
-import { MemoryRouter } from 'react-router-dom';
+import { MemoryRouter, Route, Routes } from 'react-router-dom';
 import { AuthProvider } from '../auth/AuthContext';
 import { Layout } from './Layout';
 
 describe('Layout', () => {
-  it('renders children inside the shell with navbar and footer tagline', () => {
+  it('renders child routes via Outlet inside the shell with navbar and footer tagline', () => {
     render(
-      <MemoryRouter>
+      <MemoryRouter initialEntries={['/']}>
         <AuthProvider>
-          <Layout>
-            <div data-testid="shell-children">shell content</div>
-          </Layout>
+          <Routes>
+            <Route path="/" element={<Layout />}>
+              <Route index element={<div data-testid="shell-children">shell content</div>} />
+            </Route>
+          </Routes>
         </AuthProvider>
       </MemoryRouter>,
     );
